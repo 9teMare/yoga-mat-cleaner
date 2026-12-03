@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PUREFLOW V1 · 极简温柔风 3D 产品渲染台（手动抽拉+喷雾+热风+UV）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 35%, #fdfcfa 0%, #ede7da 65%, #dcd4c4 100%);
+    color: #2c2a26;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 16px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(252, 251, 248, 0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(184, 173, 154, 0.35);
+    z-index: 10;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #4d6854;
+    background: rgba(109, 139, 117, 0.16);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  header h1 { font-size: 19px; font-weight: 700; color: #2c2a26; }
+  header p { font-size: 12.5px; color: #6e695f; margin-top: 2px; }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #faf8f4;
+    border: 1px solid #d8d0c1;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4a453d;
+  }
+  input[type="range"] {
+    width: 120px;
+    accent-color: #6d8b75;
+    cursor: pointer;
+  }
+  button {
+    background: #faf8f4;
+    color: #3d3932;
+    border: 1px solid #cfc6b5;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  button:hover { border-color: #6d8b75; color: #2c2a26; }
+  button.active {
+    background: #6d8b75;
+    border-color: #56715d;
+    color: #ffffff;
+  }
+  #viewport {
+    flex: 1;
+    position: relative;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .spec-card {
+    position: absolute;
+    left: 26px;
+    bottom: 24px;
+    background: rgba(250, 248, 244, 0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid #ded7c9;
+    border-radius: 16px;
+    padding: 16px 20px;
+    max-width: 390px;
+    box-shadow: 0 12px 28px rgba(74, 68, 58, 0.08);
+  }
+  .spec-card h3 { font-size: 14px; color: #2c2a26; margin-bottom: 8px; }
+  .spec-list { font-size: 12px; color: #575248; line-height: 1.65; list-style: none; }
+  .spec-list li::before { content: "• "; color: #6d8b75; font-weight: bold; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="brand-tag">PUREFLOW V1 · STUDIO 3D RENDER</span>
+    <h1>便携式瑜伽垫洗烘杀菌盒（手动抽拉 · AC插电轻便版）</h1>
+    <p>暖燕麦微磨砂 × 鼠尾草绿 × 浅香槟金 &nbsp;|&nbsp; 拖拽 360° 审视工业设计外观，可开盖查看喷淋/热风刀/UV模组</p>
+  </div>
+  <div class="toolbar">
+    <div class="pill">
+      <span>蚌壳开盖角</span>
+      <input id="lidSlider" type="range" min="0" max="68" value="0" />
+      <span id="lidVal" style="width:32px;text-align:right;color:#4d6854;">0°</span>
+    </div>
+    <button id="btnPull" class="active">手动抽拉演示: 开</button>
+    <button id="btnXray">半透明透视内部</button>
+    <button id="btnHeroView">黄金棚拍视角</button>
+    <button id="btnExportPng">导出高清 PNG</button>
+  </div>
+</header>
+
+<div id="viewport">
+  <canvas id="studioCanvas"></canvas>
+  <div class="spec-card">
+    <h3>V1 量产工业设计要点</h3>
+    <ul class="spec-list">
+      <li><b>操作交互</b>：掀盖平放垫头 → 合盖锁紧 → 单脚踩住鼠尾草绿前踏翼，双手 45° 匀速抽拉 25 秒即净即干</li>
+      <li><b>喷液+刮水</b>：80ml 琥珀可视液仓 + 扇形微雾喷嘴 + 超纤擦块 + 硅胶刮水刀（先物理刮除 90% 脏水入底盒）</li>
+      <li><b>热风+UV</b>：68cm 贯流风机 + 450W PTC 恒温 50°C 柔风闪干 + 双面 275nm UV-C 净菌腔（配霍尔停拉断热轮）</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('studioCanvas');
+const ctx = canvas.getContext('2d');
+
+let yaw = -0.58, pitch = 0.42, zoom = 1.12;
+let dragging = false, lx = 0, ly = 0;
+let lidAngleDeg = 0;
+let pullAnim = true;
+let xray = false;
+let t = 0;
+
+document.getElementById('lidSlider').oninput = e => {
+  lidAngleDeg = Number(e.target.value);
+  document.getElementById('lidVal').textContent = lidAngleDeg + '°';
+};
+document.getElementById('btnPull').onclick = e => {
+  pullAnim = !pullAnim;
+  e.target.classList.toggle('active', pullAnim);
+  e.target.textContent = pullAnim ? '手动抽拉演示: 开' : '手动抽拉演示: 关';
+};
+document.getElementById('btnXray').onclick = e => {
+  xray = !xray;
+  e.target.classList.toggle('active', xray);
+};
+document.getElementById('btnHeroView').onclick = () => {
+  yaw = -0.58; pitch = 0.42; zoom = 1.12; lidAngleDeg = 0;
+  document.getElementById('lidSlider').value = 0;
+  document.getElementById('lidVal').textContent = '0°';
+};
+document.getElementById('btnExportPng').onclick = () => {
+  const link = document.createElement('a');
+  link.download = 'pureflow-v1-3d-render.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+};
+
+canvas.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener('mouseup', () => dragging = false);
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  yaw += (e.clientX - lx) * 0.008;
+  pitch = Math.max(-0.25, Math.min(1.3, pitch + (e.clientY - ly) * 0.008));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom = Math.max(0.6, Math.min(2.1, zoom * (e.deltaY < 0 ? 1.07 : 0.93)));
+}, { passive: false });
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * dpr;
+  canvas.height = canvas.clientHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function rotPoint(x, y, z) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+  return [x1, y2, z2];
+}
+
+function proj(pt, w, h) {
+  const fov = 1000, dist = 1150;
+  const s = (fov / (dist + pt[2])) * zoom;
+  return [w * 0.51 + pt[0] * s, h * 0.52 - pt[1] * s, pt[2]];
+}
+
+function shadeHex(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * k)));
+  const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * k)));
+  const b = Math.min(255, Math.max(0, Math.round((n & 255) * k)));
+  return `rgb(${r},${g},${b})`;
+}
+
+// Rotate point around hinge at (y = 8, z = -66) for clamshell opening
+function hingeTransform(v, rad) {
+  if (rad === 0) return v;
+  const hy = 6, hz = -66;
+  const dy = v[1] - hy, dz = v[2] - hz;
+  const c = Math.cos(rad), s = Math.sin(rad);
+  return [v[0], hy + dy * c + dz * s, hz - dy * s + dz * c];
+}
+
+function pushBox(faces, cx, cy, cz, dx, dy, dz, color, alpha = 1, hingeRad = 0) {
+  const hx = dx / 2, hy = dy / 2, hz = dz / 2;
+  const raw = [
+    [cx-hx, cy-hy, cz-hz], [cx+hx, cy-hy, cz-hz], [cx+hx, cy+hy, cz-hz], [cx-hx, cy+hy, cz-hz],
+    [cx-hx, cy-hy, cz+hz], [cx+hx, cy-hy, cz+hz], [cx+hx, cy+hy, cz+hz], [cx-hx, cy+hy, cz+hz]
+  ].map(p => hingeTransform(p, hingeRad));
+  const sides = [
+    [0,1,2,3, 0.88], [5,4,7,6, 0.94], [4,0,3,7, 0.84],
+    [1,5,6,2, 0.90], [3,2,6,7, 1.04], [4,5,1,0, 0.72]
+  ];
+  for (const s of sides) {
+    faces.push({ v: [raw[s[0]], raw[s[1]], raw[s[2]], raw[s[3]]], color, shade: s[4], alpha });
+  }
+}
+
+function pushPillShell(faces, x1, x2, yBottom, yTop, zHalf, color, alpha = 1, hingeRad = 0) {
+  // Smooth rounded front/back profile using 8 longitudinal facets
+  const segs = 10;
+  const cy = (yBottom + yTop) / 2;
+  const ry = (yTop - yBottom) / 2;
+  const pts = [];
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI; // 0 (back -z) over top to PI (front +z)
+    const z = -Math.cos(a) * zHalf;
+    const y = yBottom + Math.sin(a) * (yTop - yBottom);
+    pts.push([y, z, 0.82 + 0.22 * Math.sin(a)]);
+  }
+  for (let i = 0; i < segs; i++) {
+    const [y1, z1, sh] = pts[i];
+    const [y2, z2] = pts[i+1];
+    const quad = [
+      [x1, y1, z1], [x2, y1, z1], [x2, y2, z2], [x1, y2, z2]
+    ].map(p => hingeTransform(p, hingeRad));
+    faces.push({ v: quad, color, shade: sh, alpha });
+  }
+  // Left & Right Endcaps
+  for (const xEnd of [x1, x2]) {
+    for (let i = 0; i < segs; i++) {
+      const [y1, z1] = pts[i];
+      const [y2, z2] = pts[i+1];
+      const tri = [
+        [xEnd, yBottom, 0], [xEnd, y1, z1], [xEnd, y2, z2], [xEnd, yBottom, 0]
+      ].map(p => hingeTransform(p, hingeRad));
+      faces.push({ v: tri, color, shade: 0.88, alpha });
+    }
+  }
+}
+
+function buildModel() {
+  const faces = [];
+  const rad = (lidAngleDeg * Math.PI) / 180;
+
+  // 1. Suction Cups (4 Sage Green Pads under Base)
+  for (const sx of [-290, 290]) {
+    for (const sz of [-42, 42]) {
+      pushBox(faces, sx, -42, sz, 28, 6, 28, '#5e7a65', 1);
+    }
+  }
+
+  // 2. Foldable Sage-Green Foot-Step Pedal at Front (+Z)
+  pushBox(faces, -25, -36, 94, 240, 8, 56, '#76947d', 1);
+  pushBox(faces, -25, -31, 102, 210, 2, 6, '#9cb8a2', 1);
+  pushBox(faces, -25, -31, 112, 210, 2, 6, '#9cb8a2', 1);
+
+  // 3. Lower Warm-Taupe Base Chassis + Pull-out Dirty Water Tray
+  pushBox(faces, 0, -20, 0, 710, 34, 134, '#c7beae', 1);
+  // Dirty Water Drawer Window
+  pushBox(faces, -30, -28, 68, 420, 12, 4, '#b8955e', 0.85);
+  // Woven Sage Carry Loop on Left End (-X)
+  pushBox(faces, -372, -14, 0, 34, 10, 62, '#76947d', 1);
+  // Champagne Gold Seam Trim
+  pushBox(faces, 0, -1, 0, 714, 4, 137, '#dfc18d', 1);
+
+  // 4. Internal Functional Stations (Visible when X-ray or Lid Open!)
+  // Hall Speed Roller at Entry (-Z)
+  pushBox(faces, -30, -2, -48, 580, 8, 8, '#b8955e', 1);
+  // Station 1: Spray Mist Bar (Sky Blue)
+  pushBox(faces, -30, 14, -30, 600, 10, 12, '#38bdf8', 0.92, rad);
+  // Station 2: Microfiber Scrub Block + Red Silicone Squeegee
+  pushBox(faces, -30, 11, -6, 600, 12, 20, '#0284c7', 0.95, rad);
+  pushBox(faces, -30, 9, 7, 600, 12, 4, '#e11d48', 0.95, rad);
+  // Station 3: 68cm Cross-Flow Blower + 450W Glowing PTC Hot Air Knife
+  pushBox(faces, -30, 18, 25, 600, 16, 22, '#ea580c', 0.95, rad);
+  // Station 4: Dual 275nm UV-C LED Bars (Top & Bottom)
+  pushBox(faces, -30, 12, 48, 600, 8, 16, '#a855f7', 0.95, rad);
+  pushBox(faces, -30, -6, 48, 600, 6, 16, '#9333ea', 0.95, 0);
+
+  // 5. Sage-Green Yoga Mat Passing Through & Curving Upward at 40°
+  const flow = pullAnim ? (t * 60) % 40 : 0;
+  // Incoming Flat Mat (-Z)
+  pushBox(faces, -30, 2, -155, 590, 5, 220, '#627d69', 1);
+  // Mat Inside Slot
+  pushBox(faces, -30, 2, 0, 590, 5, 110, '#789780', 1);
+  // Outgoing Clean & Dry Mat Curving Smoothly Upward (+Z)
+  const segMat = 7;
+  let mz = 55, my = 2;
+  for (let i = 0; i < segMat; i++) {
+    const ang = (i / segMat) * 0.68;
+    const nz = mz + Math.cos(ang) * 32;
+    const ny = my + Math.sin(ang) * 32;
+    faces.push({
+      v: [[-325, my, mz], [265, my, mz], [265, ny, nz], [-325, ny, nz]],
+      color: (i % 2 === 0 && pullAnim && Math.floor(flow / 20) === 0) ? '#88a890' : '#7ea087',
+      shade: 0.95 + i * 0.02,
+      alpha: 1
+    });
+    mz = nz; my = ny;
+  }
+  // Warm Air Shimmer Glow at Exit Lip when Closed
+  if (lidAngleDeg < 8 && pullAnim) {
+    pushBox(faces, -30, 9, 72, 570, 8, 22, '#fdba74', 0.35);
+  }
+
+  // 6. Sculpted Warm-Oat Matte Clamshell Upper Body
+  const shellAlpha = xray ? 0.26 : 1.0;
+  pushPillShell(faces, -355, 355, 4, 54, 67, '#f2ede2', shellAlpha, rad);
+
+  // Entry Adjustable Sage Width Sliders
+  pushBox(faces, -328, 34, -56, 18, 12, 16, '#6d8b75', shellAlpha, rad);
+  pushBox(faces, 268, 34, -56, 18, 12, 16, '#6d8b75', shellAlpha, rad);
+
+  // Lilac Frosted UV-C Breathing Strip on Top
+  const uvPulse = 0.78 + 0.22 * Math.sin(t * 3.2);
+  pushBox(faces, -35, 54, 24, 550, 4, 12, '#c084fc', xray ? 0.6 : uvPulse, rad);
+
+  // 80ml Frosted Amber Cleaning Liquid Window + Gold Cap (Right Side)
+  pushBox(faces, 278, 49, -6, 54, 14, 48, '#d99b52', 0.85, rad);
+  pushBox(faces, 278, 57, -6, 22, 4, 22, '#dfc18d', 1, rad);
+
+  // Champagne Gold Minimalist Control Ring (Far Right)
+  pushBox(faces, 326, 51, 8, 34, 8, 34, '#dfc18d', 1, rad);
+  pushBox(faces, 326, 55, 8, 24, 3, 24, '#fbf9f5', 1, rad);
+
+  // Braided AC Power Cord at Back-Right
+  pushBox(faces, 340, -18, -88, 10, 10, 46, '#bfb7a8', 1, 0);
+
+  return faces;
+}
+
+function drawFrame(now) {
+  t = now * 0.001;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  // Soft Ground Studio Contact Shadow
+  const shCenter = proj(rotPoint(0, -45, 10), w, h);
+  ctx.save();
+  ctx.translate(shCenter[0], shCenter[1]);
+  ctx.scale(1, 0.36);
+  const grad = ctx.createRadialGradient(0, 0, 30, 0, 0, 430 * zoom);
+  grad.addColorStop(0, 'rgba(62, 56, 48, 0.30)');
+  grad.addColorStop(0.6, 'rgba(62, 56, 48, 0.10)');
+  grad.addColorStop(1, 'rgba(62, 56, 48, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 430 * zoom, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const faces = buildModel();
+  const rendered = faces.map(f => {
+    const rv = f.v.map(p => rotPoint(p[0], p[1], p[2]));
+    const zAvg = (rv[0][2] + rv[1][2] + rv[2][2] + rv[3][2]) * 0.25;
+    const pv = rv.map(p => proj(p, w, h));
+    return { pv, zAvg, color: f.color, shade: f.shade, alpha: f.alpha };
+  });
+
+  rendered.sort((a, b) => b.zAvg - a.zAvg);
+
+  for (const rf of rendered) {
+    ctx.beginPath();
+    ctx.moveTo(rf.pv[0][0], rf.pv[0][1]);
+    for (let i = 1; i < rf.pv.length; i++) ctx.lineTo(rf.pv[i][0], rf.pv[i][1]);
+    ctx.closePath();
+    ctx.globalAlpha = rf.alpha;
+    ctx.fillStyle = shadeHex(rf.color, rf.shade);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(90, 82, 70, 0.14)';
+    ctx.lineWidth = 0.65;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(drawFrame);
+}
+requestAnimationFrame(drawFrame);
+</script>
+</body>
+</html>

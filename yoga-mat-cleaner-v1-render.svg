@@ -1,0 +1,351 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" width="1600" height="1120" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif">
+  <defs>
+    <!-- Studio Backdrop Radial Lighting (Warm Editorial Gallery) -->
+    <radialGradient id="studioBg" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#FCFBF9"/>
+      <stop offset="55%" stop-color="#F1EDE4"/>
+      <stop offset="100%" stop-color="#DFD9CC"/>
+    </radialGradient>
+
+    <!-- Soft Floor Contact Shadow (Ambient Occlusion) -->
+    <radialGradient id="aoShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3E3A33" stop-opacity="0.38"/>
+      <stop offset="55%" stop-color="#575248" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#575248" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Warm Oat Matte Top Shell Gradient (Soft Studio Key Light from Top-Left) -->
+    <linearGradient id="oatTop" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="38%" stop-color="#F6F2E9"/>
+      <stop offset="78%" stop-color="#EAE3D5"/>
+      <stop offset="100%" stop-color="#DDD4C3"/>
+    </linearGradient>
+
+    <!-- Warm Oat Front Rounded Bevel (Cylinder Specular Roll-off) -->
+    <linearGradient id="oatFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="18%" stop-color="#F3EEE3"/>
+      <stop offset="58%" stop-color="#DFD7C7"/>
+      <stop offset="88%" stop-color="#C9BFAE"/>
+      <stop offset="100%" stop-color="#B5AA97"/>
+    </linearGradient>
+
+    <!-- Warm Oat Side Endcap Shading -->
+    <linearGradient id="oatSide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFEAE0"/>
+      <stop offset="55%" stop-color="#D8CFC0"/>
+      <stop offset="100%" stop-color="#BEB3A0"/>
+    </linearGradient>
+
+    <!-- Lower Base Shell (Slightly Deeper Warm Taupe for Grounded Visual Weight) -->
+    <linearGradient id="taupeBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D6CEC0"/>
+      <stop offset="60%" stop-color="#B9B0A0"/>
+      <stop offset="100%" stop-color="#9B9181"/>
+    </linearGradient>
+
+    <!-- Sage Green Silicone & Mat Palette -->
+    <linearGradient id="sageMatIncoming" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6B8773"/>
+      <stop offset="100%" stop-color="#556F5D"/>
+    </linearGradient>
+    <linearGradient id="sageMatClean" x1="15%" y1="90%" x2="85%" y2="5%">
+      <stop offset="0%" stop-color="#6D8B75"/>
+      <stop offset="42%" stop-color="#89A890"/>
+      <stop offset="78%" stop-color="#9CB9A3"/>
+      <stop offset="100%" stop-color="#7B9A83"/>
+    </linearGradient>
+    <linearGradient id="sageAccent" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8AA891"/>
+      <stop offset="100%" stop-color="#637F6A"/>
+    </linearGradient>
+
+    <!-- Champagne Gold Metallic Trim -->
+    <linearGradient id="champagneGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDF4DC"/>
+      <stop offset="30%" stop-color="#DFC18D"/>
+      <stop offset="65%" stop-color="#B8955E"/>
+      <stop offset="100%" stop-color="#F3DFB6"/>
+    </linearGradient>
+
+    <!-- Frosted Amber Liquid Reservoir -->
+    <linearGradient id="amberTank" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDECD0" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#E7B97A" stop-opacity="0.86"/>
+      <stop offset="48%" stop-color="#D49546" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#B2742B" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Soft Lilac UV-C Breathing Window Glow -->
+    <linearGradient id="lilacUv" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C084FC" stop-opacity="0.55"/>
+      <stop offset="35%" stop-color="#E9D5FF" stop-opacity="0.95"/>
+      <stop offset="70%" stop-color="#D8B4FE" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.6"/>
+    </linearGradient>
+
+    <!-- Warm 50°C Air Plume Glow -->
+    <linearGradient id="warmAirGlow" x1="0%" y1="100%" x2="30%" y2="0%">
+      <stop offset="0%" stop-color="#FDBA74" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#FED7AA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFF7ED" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="uvBloom" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#4A443A" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- ==================== STUDIO BACKGROUND ==================== -->
+  <rect width="1600" height="1120" fill="url(#studioBg)"/>
+  <path d="M 0 560 Q 800 535 1600 560 L 1600 1120 L 0 1120 Z" fill="#E8E2D5" opacity="0.55"/>
+
+  <!-- Editorial Brand Header -->
+  <g transform="translate(68, 58)">
+    <rect x="0" y="0" width="112" height="26" rx="13" fill="#6D8B75" fill-opacity="0.15"/>
+    <text x="56" y="17" fill="#4D6854" font-size="11.5" font-weight="700" letter-spacing="1.2" text-anchor="middle">MVP V1.0 RENDER</text>
+    <text x="0" y="60" fill="#2C2A26" font-size="32" font-weight="700" letter-spacing="0.5">PUREFLOW · 桌面手动抽拉瑜伽垫洗烘杀菌盒</text>
+    <text x="0" y="88" fill="#6E695F" font-size="14.5">极简暖燕麦磨砂 × 鼠尾草绿 × 浅香槟金  |  微雾喷淋 · 50°C 恒温宽幅热风刀 · 双面 275nm UV-C 净菌  |  AC 插电轻便款</text>
+  </g>
+
+  <!-- Top-Right Spec Pills -->
+  <g transform="translate(1150, 56)" font-size="12" fill="#4A453D">
+    <rect x="0" y="0" width="182" height="34" rx="17" fill="#FAF8F4" stroke="#DCD5C7"/>
+    <circle cx="20" cy="17" r="5" fill="#7D9B84"/>
+    <text x="34" y="21" font-weight="600">710 × 135 × 98 mm</text>
+
+    <rect x="194" y="0" width="186" height="34" rx="17" fill="#FAF8F4" stroke="#DCD5C7"/>
+    <circle cx="214" cy="17" r="5" fill="#D99B52"/>
+    <text x="228" y="21" font-weight="600">450W 恒温50°C热风</text>
+
+    <rect x="0" y="44" width="182" height="34" rx="17" fill="#FAF8F4" stroke="#DCD5C7"/>
+    <circle cx="20" cy="61" r="5" fill="#C084FC"/>
+    <text x="34" y="65" font-weight="600">双面 UV-C + 测速防烫</text>
+
+    <rect x="194" y="44" width="186" height="34" rx="17" fill="#FAF8F4" stroke="#DCD5C7"/>
+    <circle cx="214" cy="61" r="5" fill="#B8955E"/>
+    <text x="228" y="65" font-weight="600">整机仅 ~2.1 kg 免电机</text>
+  </g>
+
+  <!-- ==================== HERO 3/4 STUDIO PRODUCT RENDER ==================== -->
+  <g id="hero-render" transform="translate(40, -15)">
+    <!-- 1. Braided Fabric AC Power Cord Curving Gracefully in Background -->
+    <path d="M 1148 340 C 1255 305, 1345 340, 1395 310 C 1435 286, 1450 250, 1485 245" fill="none" stroke="#BEB6A7" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 1148 340 C 1255 305, 1345 340, 1395 310 C 1435 286, 1450 250, 1485 245" fill="none" stroke="#EFECE4" stroke-width="4" stroke-dasharray="3,4" stroke-linecap="round"/>
+    <ellipse cx="1325" cy="322" rx="8" ry="13" transform="rotate(-12 1325 322)" fill="#7D9B84"/>
+
+    <!-- 2. Incoming Flat Yoga Mat Lying on Floor Behind the Unit -->
+    <polygon points="155,418 555,248 770,355 370,525" fill="#3E3A33" opacity="0.16" filter="url(#softBlur)"/>
+    <polygon points="145,410 548,238 755,342 352,514" fill="url(#sageMatIncoming)" stroke="#4E6756" stroke-width="1.5"/>
+    <ellipse cx="345" cy="378" rx="48" ry="18" transform="rotate(-23 345 378)" fill="#43594A" opacity="0.45"/>
+    <ellipse cx="475" cy="322" rx="62" ry="22" transform="rotate(-23 475 322)" fill="#43594A" opacity="0.40"/>
+    <line x1="346" y1="324" x2="552" y2="428" stroke="#89A890" stroke-width="1.5" stroke-opacity="0.45"/>
+
+    <!-- 3. Ground Ambient Occlusion Shadow Under Main Body -->
+    <ellipse cx="775" cy="495" rx="445" ry="138" transform="rotate(-21 775 495)" fill="url(#aoShadow)" filter="url(#softBlur)"/>
+    <polygon points="392,536 1022,262 1172,338 542,612" fill="#2D2923" opacity="0.34" filter="url(#softBlur)"/>
+
+    <!-- 4. Sage-Green Foldable Foot-Step Lip (Front-Bottom Anchor Pedal) -->
+    <g id="foot-step-pedal">
+      <polygon points="558,608 745,526 785,552 598,634" fill="url(#sageAccent)" stroke="#536C59" stroke-width="1.5"/>
+      <line x1="588" y1="608" x2="742" y2="540" stroke="#A7C2AD" stroke-width="2" stroke-linecap="round"/>
+      <line x1="600" y1="616" x2="754" y2="548" stroke="#A7C2AD" stroke-width="2" stroke-linecap="round"/>
+      <line x1="612" y1="624" x2="766" y2="556" stroke="#A7C2AD" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- 5. Suction Cup Feet Peeking Under Base Corners -->
+    <ellipse cx="525" cy="602" rx="18" ry="8" fill="#5E7A65"/>
+    <ellipse cx="1138" cy="336" rx="18" ry="8" fill="#5E7A65"/>
+
+    <!-- 6. Main Machine Lower Base Chassis -->
+    <path d="M 518,572 L 1152,296 L 1152,336 Q 1152,348 1138,354 L 532,618 Q 518,622 518,608 Z" fill="url(#taupeBase)" stroke="#9C9282" stroke-width="1.2"/>
+    <path d="M 382,504 Q 382,538 402,550 L 518,608 L 518,572 L 382,504 Z" fill="#ACA292" stroke="#9C9282" stroke-width="1"/>
+
+    <!-- Woven Sage-Green Carry Strap Loop on Left Endcap -->
+    <path d="M 398,505 C 342,526 350,568 416,544" fill="none" stroke="url(#sageAccent)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M 398,505 C 342,526 350,568 416,544" fill="none" stroke="#A9C4AF" stroke-width="1.5" stroke-dasharray="4,3" stroke-linecap="round"/>
+    <circle cx="416" cy="534" r="5.5" fill="url(#champagneGold)" stroke="#9E7B47"/>
+
+    <!-- 7. Champagne Gold Clamshell Split Seam & Pass-Through Slot Lip -->
+    <path d="M 382,504 L 518,572 L 1152,296" fill="none" stroke="url(#champagneGold)" stroke-width="4.5" stroke-linecap="round"/>
+    <polygon points="546,554 1048,335 1048,350 546,569" fill="#2A2622"/>
+
+    <!-- 8. Upper Clamshell Sculpted Body (Warm Oat Matte Pill Form) -->
+    <path d="M 396,448 Q 382,456 388,468 L 508,528 Q 526,536 546,528 L 1144,268 Q 1162,258 1146,246 L 1026,186 Q 1008,178 988,186 Z" fill="url(#oatTop)" stroke="#E5DECF" stroke-width="1.5"/>
+    <path d="M 518,529 L 1150,254 Q 1158,274 1152,296 L 518,572 Q 512,550 518,529 Z" fill="url(#oatFront)"/>
+    <path d="M 388,462 L 518,529 Q 513,552 518,572 L 382,504 Q 376,480 388,462 Z" fill="url(#oatSide)"/>
+    <line x1="528" y1="528" x2="1138" y2="262" stroke="#FFFFFF" stroke-width="3.2" stroke-opacity="0.88" stroke-linecap="round"/>
+
+    <!-- 9. Top Features: Width Guides + UV-C Breathing Strip + Amber Tank + Gold Dial -->
+    <polygon points="442,424 468,412 482,420 456,432" fill="url(#sageAccent)" stroke="#536C59"/>
+    <polygon points="902,224 928,212 942,220 916,232" fill="url(#sageAccent)" stroke="#536C59"/>
+
+    <!-- Frosted Lilac UV-C Breathing Light Window -->
+    <polygon points="528,468 958,281 970,288 540,475" fill="#4C1D95" opacity="0.35"/>
+    <polygon points="530,469 956,282 966,287 540,474" fill="url(#lilacUv)" filter="url(#uvBloom)"/>
+    <line x1="538" y1="470" x2="958" y2="286" stroke="#FAF5FF" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Translucent Frosted Amber 80ml Cleaning Liquid Reservoir -->
+    <g id="amber-liquid-tank">
+      <polygon points="972,232 1034,205 1072,224 1010,251" fill="url(#amberTank)" stroke="#C9965B" stroke-width="1.5"/>
+      <polygon points="984,236 1032,215 1058,228 1010,249" fill="#D98A36" opacity="0.55"/>
+      <ellipse cx="1022" cy="226" rx="13" ry="8" transform="rotate(-23 1022 226)" fill="url(#champagneGold)" stroke="#9E7B47" stroke-width="1.2"/>
+    </g>
+
+    <!-- Minimalist Champagne Gold Rotary/Touch Mode Ring -->
+    <g id="control-dial">
+      <ellipse cx="1078" cy="248" rx="28" ry="17" transform="rotate(-23 1078 248)" fill="url(#champagneGold)" stroke="#A6834B" stroke-width="1.5"/>
+      <ellipse cx="1078" cy="247" rx="22" ry="13" transform="rotate(-23 1078 247)" fill="#FBF9F5"/>
+      <circle cx="1068" cy="248" r="3" fill="#38BDF8"/>
+      <circle cx="1078" cy="244" r="3" fill="#F59E0B"/>
+      <circle cx="1088" cy="240" r="3" fill="#A855F7"/>
+      <text x="1081" y="255" fill="#575248" font-size="6.5" font-weight="700" transform="rotate(-23 1081 255)" text-anchor="middle">50°C AUTO</text>
+    </g>
+
+    <text x="835" y="422" fill="#9E8256" font-size="11.5" font-weight="700" letter-spacing="3.5" transform="rotate(-23.5 835 422)" text-anchor="middle">PUREFLOW</text>
+
+    <!-- 10. Clean & Dry Yoga Mat Being Pulled Out & Upward -->
+    <polygon points="560,558 1035,352 1110,415 635,622" fill="url(#warmAirGlow)" filter="url(#softBlur)"/>
+    <path d="M 556,558
+             C 625,588 710,565 785,485
+             L 1245,285
+             C 1170,365 1085,388 1028,352 Z"
+          fill="url(#sageMatClean)" stroke="#63806B" stroke-width="1.5"/>
+    <path d="M 792,456 C 858,482 932,458 1015,385" fill="none" stroke="#D5E6D8" stroke-width="1.8" stroke-opacity="0.75"/>
+    <path d="M 785,485 C 802,462 818,468 806,492 L 1266,292 C 1278,268 1262,262 1245,285 Z" fill="#5A7561" stroke="#4B6351" stroke-width="1.2"/>
+
+    <!-- Pull Direction Callout -->
+    <g transform="translate(1055, 420)">
+      <path d="M -35,28 L 28,-24" fill="none" stroke="#5E7A65" stroke-width="2.5" stroke-dasharray="5,4"/>
+      <circle cx="28" cy="-24" r="5" fill="#5E7A65"/>
+      <rect x="38" y="-44" width="248" height="52" rx="12" fill="#FAF8F4" fill-opacity="0.92" stroke="#D5CEC0" filter="url(#cardShadow)"/>
+      <text x="54" y="-22" fill="#2C2A26" font-size="13" font-weight="700">双手 45° 匀速抽拉 (~25秒/张)</text>
+      <text x="54" y="-4" fill="#6E695F" font-size="11.5">拉动触发喷雾+50°C热风+UV，停手即断热防烫</text>
+    </g>
+
+    <!-- Callouts -->
+    <g>
+      <line x1="695" y1="398" x2="625" y2="232" stroke="#8C8476" stroke-width="1.2"/>
+      <circle cx="695" cy="398" r="4" fill="#C084FC" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="445" y="182" width="235" height="50" rx="10" fill="#FAF8F4" fill-opacity="0.92" stroke="#DCD5C7" filter="url(#cardShadow)"/>
+      <text x="460" y="203" fill="#2C2A26" font-size="12.5" font-weight="700">丁香紫柔光呼吸视窗</text>
+      <text x="460" y="221" fill="#6E695F" font-size="11">实时反馈 UV-C 杀菌与抽拉手速提示</text>
+    </g>
+
+    <g>
+      <line x1="1028" y1="218" x2="1065" y2="158" stroke="#8C8476" stroke-width="1.2"/>
+      <circle cx="1028" cy="218" r="4" fill="#D99B52" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="975" y="106" width="245" height="50" rx="10" fill="#FAF8F4" fill-opacity="0.92" stroke="#DCD5C7" filter="url(#cardShadow)"/>
+      <text x="990" y="127" fill="#2C2A26" font-size="12.5" font-weight="700">80ml 琥珀可视液仓 + 香槟金旋钮</text>
+      <text x="990" y="145" fill="#6E695F" font-size="11">氨基酸无酒精清洁液，一键切三档温控</text>
+    </g>
+
+    <g>
+      <line x1="652" y1="595" x2="545" y2="642" stroke="#8C8476" stroke-width="1.2"/>
+      <circle cx="652" cy="595" r="4" fill="#6D8B75" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="295" y="616" width="248" height="50" rx="10" fill="#FAF8F4" fill-opacity="0.92" stroke="#DCD5C7" filter="url(#cardShadow)"/>
+      <text x="310" y="637" fill="#2C2A26" font-size="12.5" font-weight="700">翻折硅胶脚踏翼 + 底部章鱼吸盘</text>
+      <text x="310" y="655" fill="#6E695F" font-size="11">单脚轻踩稳如磐石，抽拉厚橡胶垫绝不移位</text>
+    </g>
+  </g>
+
+  <!-- ==================== BOTTOM 3 STUDIO DETAIL INSET RENDERS ==================== -->
+  <g transform="translate(68, 705)">
+    <!-- Card 1 -->
+    <g filter="url(#cardShadow)">
+      <rect x="0" y="0" width="464" height="352" rx="20" fill="#FAF8F4" stroke="#E2DBD0" stroke-width="1.5"/>
+    </g>
+    <rect x="24" y="22" width="76" height="24" rx="12" fill="#EFEAE0"/>
+    <text x="62" y="38" fill="#575248" font-size="11" font-weight="700" text-anchor="middle">交互细节 01</text>
+    <text x="112" y="39" fill="#2C2A26" font-size="15.5" font-weight="700">蚌壳式 75° 开盖放垫 · 免费力穿孔</text>
+    <g transform="translate(55, 68)">
+      <rect x="0" y="0" width="354" height="196" rx="14" fill="#F1EDE4"/>
+      <path d="M 55,148 L 295,148 L 285,174 L 65,174 Z" fill="url(#taupeBase)" stroke="#9B9181"/>
+      <polygon points="35,144 315,144 328,156 22,156" fill="url(#sageMatClean)"/>
+      <g transform="translate(62, 142) rotate(-36)">
+        <rect x="0" y="-26" width="232" height="26" rx="12" fill="url(#oatFront)" stroke="#BEB3A0"/>
+        <rect x="28" y="-5" width="46" height="6" rx="2" fill="#38BDF8"/>
+        <rect x="86" y="-5" width="65" height="6" rx="2" fill="#F59E0B"/>
+        <rect x="162" y="-5" width="48" height="6" rx="2" fill="#A855F7"/>
+      </g>
+      <path d="M 248,42 A 85,85 0 0 1 282,118" fill="none" stroke="#B8955E" stroke-width="2.2" stroke-dasharray="4,3"/>
+      <text x="252" y="34" fill="#8C6D3F" font-size="11" font-weight="600">放下垫头 → 合盖即锁</text>
+    </g>
+    <text x="26" y="294" fill="#575248" font-size="12.5">解决软塌薄垫“塞不进狭缝”痛点：掀开上盖平放垫头，咔嗒合盖后</text>
+    <text x="26" y="316" fill="#575248" font-size="12.5">硅胶刮条与超纤擦块自动恒压贴合；开盖瞬间霍尔开关硬件切断 UV。</text>
+
+    <!-- Card 2 -->
+    <g transform="translate(498, 0)">
+      <g filter="url(#cardShadow)">
+        <rect x="0" y="0" width="464" height="352" rx="20" fill="#FAF8F4" stroke="#E2DBD0" stroke-width="1.5"/>
+      </g>
+      <rect x="24" y="22" width="76" height="24" rx="12" fill="#EFEAE0"/>
+      <text x="62" y="38" fill="#575248" font-size="11" font-weight="700" text-anchor="middle">核心模组 02</text>
+      <text x="112" y="39" fill="#2C2A26" font-size="15.5" font-weight="700">微雾溶污 + 硅胶先刮水 + 50°C 热风瞬干</text>
+      <g transform="translate(35, 68)">
+        <rect x="0" y="0" width="394" height="196" rx="14" fill="#23211E"/>
+        <rect x="14" y="98" width="366" height="10" rx="3" fill="url(#sageMatClean)"/>
+        <rect x="52" y="28" width="22" height="18" rx="4" fill="#D4B483"/>
+        <polygon points="63,46 38,96 88,96" fill="#38BDF8" opacity="0.45"/>
+        <text x="63" y="20" fill="#7DD3FC" font-size="10.5" font-weight="600" text-anchor="middle">①扇形微雾</text>
+
+        <rect x="118" y="68" width="42" height="29" rx="5" fill="#7DD3FC"/>
+        <polygon points="166,68 175,68 171,98 165,98" fill="#F43F5E"/>
+        <text x="148" y="56" fill="#E2E8F0" font-size="10.5" font-weight="600" text-anchor="middle">②超纤擦+刮水条</text>
+        <text x="148" y="138" fill="#94A3B8" font-size="9.5" text-anchor="middle">先刮除90%液膜入底槽</text>
+
+        <rect x="215" y="26" width="68" height="38" rx="8" fill="#44403C" stroke="#F59E0B" stroke-width="1.5"/>
+        <rect x="225" y="48" width="48" height="10" rx="2" fill="#F97316"/>
+        <polygon points="236,64 262,64 252,96 242,96" fill="#FDBA74" opacity="0.65"/>
+        <text x="249" y="19" fill="#FBBF24" font-size="10.5" font-weight="600" text-anchor="middle">③450W PTC热风刀</text>
+        <text x="249" y="138" fill="#FDBA74" font-size="9.5" text-anchor="middle">50°C恒温闪干残余10%湿气</text>
+
+        <rect x="308" y="58" width="56" height="38" rx="5" fill="#A855F7" opacity="0.45" stroke="#E9D5FF"/>
+        <rect x="308" y="110" width="56" height="38" rx="5" fill="#A855F7" opacity="0.45" stroke="#E9D5FF"/>
+        <text x="336" y="48" fill="#E9D5FF" font-size="10.5" font-weight="600" text-anchor="middle">④双面UV-C</text>
+      </g>
+      <text x="26" y="294" fill="#575248" font-size="12.5">关键秘诀：靠硅胶刮条先物理刮走绝大部分污水，450W 热风刀只需吹干</text>
+      <text x="26" y="316" fill="#575248" font-size="12.5">极薄残余水汽，因此 ≤52°C 温和暖风即可实现“拉出即全干、不伤PU”。</text>
+    </g>
+
+    <!-- Card 3 -->
+    <g transform="translate(996, 0)">
+      <g filter="url(#cardShadow)">
+        <rect x="0" y="0" width="468" height="352" rx="20" fill="#FAF8F4" stroke="#E2DBD0" stroke-width="1.5"/>
+      </g>
+      <rect x="24" y="22" width="76" height="24" rx="12" fill="#EFEAE0"/>
+      <text x="62" y="38" fill="#575248" font-size="11" font-weight="700" text-anchor="middle">防呆闭环 03</text>
+      <text x="112" y="39" fill="#2C2A26" font-size="15.5" font-weight="700">鼠标级测速滚轮联动 + 磁吸抽拉污水盒</text>
+      <g transform="translate(35, 68)">
+        <rect x="0" y="0" width="398" height="196" rx="14" fill="#F1EDE4"/>
+        <circle cx="96" cy="94" r="42" fill="#FFFDF9" stroke="#D4B483" stroke-width="2.5"/>
+        <circle cx="96" cy="94" r="28" fill="none" stroke="#6D8B75" stroke-width="4" stroke-dasharray="8,6"/>
+        <circle cx="96" cy="94" r="8" fill="#B8955E"/>
+        <text x="96" y="158" fill="#2C2A26" font-size="11.5" font-weight="700" text-anchor="middle">霍尔从动测速轮</text>
+        <text x="96" y="175" fill="#6E695F" font-size="10.5" text-anchor="middle">拉动才喷液加热 · 停手0.1s断热</text>
+
+        <line x1="196" y1="24" x2="196" y2="172" stroke="#DCD5C7" stroke-width="1.5"/>
+
+        <rect x="226" y="48" width="142" height="58" rx="12" fill="url(#taupeBase)" stroke="#9B9181"/>
+        <circle cx="248" cy="66" r="10" fill="#5E7A65"/><circle cx="248" cy="66" r="4" fill="#8AA891"/>
+        <circle cx="346" cy="66" r="10" fill="#5E7A65"/><circle cx="346" cy="66" r="4" fill="#8AA891"/>
+        <circle cx="248" cy="90" r="10" fill="#5E7A65"/><circle cx="248" cy="90" r="4" fill="#8AA891"/>
+        <circle cx="346" cy="90" r="10" fill="#5E7A65"/><circle cx="346" cy="90" r="4" fill="#8AA891"/>
+        <rect x="242" y="114" width="110" height="24" rx="6" fill="#D99B52" fill-opacity="0.35" stroke="#B8955E" stroke-width="1.5"/>
+        <text x="297" y="130" fill="#575248" font-size="10" font-weight="700" text-anchor="middle">40ml 抽拉式接污盒</text>
+        <text x="297" y="158" fill="#2C2A26" font-size="11.5" font-weight="700" text-anchor="middle">4颗章鱼吸盘 + 快拆污水槽</text>
+        <text x="297" y="175" fill="#6E695F" font-size="10.5" text-anchor="middle">木地板/瓷砖稳固吸附</text>
+      </g>
+      <text x="26" y="294" fill="#575248" font-size="12.5">手动抽拉最怕中途换手停顿时热风烤坏垫子：内置 ¥3 霍尔测速轮，</text>
+      <text x="26" y="316" fill="#575248" font-size="12.5">精准感知拉垫速度动态调节喷雾脉宽，拉太快时呼吸灯闪烁温柔提醒。</text>
+    </g>
+  </g>
+</svg>

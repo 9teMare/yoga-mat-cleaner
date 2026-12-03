@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>便携式瑜伽垫清洁机 · 交互式 3D 爆炸拆解与运行仿真</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    z-index: 10;
+  }
+  header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(30, 41, 59, 0.85);
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    font-size: 13px;
+  }
+  input[type="range"] {
+    width: 150px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  button {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: #38bdf8; color: #fff; }
+  button.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #7dd3fc;
+    color: #fff;
+  }
+  #stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .bom-panel {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    width: 290px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    padding: 14px;
+    z-index: 5;
+  }
+  .bom-panel h3 {
+    font-size: 13px;
+    color: #38bdf8;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  }
+  .bom-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .bom-item:hover, .bom-item.selected {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  .bom-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .bom-desc { font-size: 11px; color: #94a3b8; margin-top: 3px; padding-left: 16px; line-height: 1.4; }
+  .hint {
+    position: absolute;
+    left: 22px;
+    bottom: 20px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #cbd5e1;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>便携式桌面过垫清洁机 · 交互式 3D 结构拆解台</h1>
+    <p>740 × 130 × 110 mm | 4级微湿瞬干流水线 | 鼠标左键拖拽 360° 旋转 · 滚轮缩放 · 拖动滑块展开爆炸层级</p>
+  </div>
+  <div class="controls">
+    <div class="control-group">
+      <span>爆炸拆解度</span>
+      <input id="explodeSlider" type="range" min="0" max="100" value="65" />
+      <span id="explodeVal" style="width:36px;text-align:right;color:#38bdf8;font-weight:700;">65%</span>
+    </div>
+    <button id="btnXray">透视上盖 (X-Ray)</button>
+    <button id="btnMat" class="active">走垫清洁仿真: 开</button>
+    <button id="btnReset">重置视角</button>
+  </div>
+</header>
+
+<div id="stage">
+  <canvas id="cadCanvas"></canvas>
+  <div class="bom-panel" id="bomPanel">
+    <h3>点击模块高亮定位（5层架构）</h3>
+  </div>
+  <div class="hint">
+    拖拽鼠标：360° 自由旋转 3D 模型 &nbsp;|&nbsp; 滚轮：远近缩放 &nbsp;|&nbsp; 将「爆炸拆解度」拉到 0% 查看合盖整机形态
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('cadCanvas');
+const ctx = canvas.getContext('2d');
+
+let yaw = -0.62, pitch = 0.46, zoom = 1.05;
+let isDragging = false, lastX = 0, lastY = 0;
+let explode = 0.65;
+let xray = false;
+let runMat = true;
+let selectedGroup = null;
+let animTime = 0;
+
+const GROUPS = [
+  { id: 'lid', name: '① 翻盖上壳 + OLED圆屏 + 透视窗', color: '#e2e8f0', desc: '蚌壳开合结构，含防UV紫光窗与霍尔磁铁' },
+  { id: 'capsule', name: '② 50ml 磁吸清洁胶囊 + 微雾管', color: '#38bdf8', desc: '内置NFC防伪芯片，单张垫精准控液 3~5ml' },
+  { id: 'wet', name: '③ 快拆超纤差速湿辊组 (2.8x逆向)', color: '#0284c7', desc: '剥离PU/橡胶垫皮脂汗盐，配底部TPU刮污条' },
+  { id: 'dry', name: '④ 600GSM PVA压吸干辊 + 风刀', color: '#f59e0b', desc: '毛细虹吸印干微水膜 + 双4020涡轮窄缝风刀' },
+  { id: 'uv', name: '⑤ 双面 275nm UV-C 镜面杀菌腔', color: '#a855f7', desc: '上下24颗深紫外LED + ePTFE高反射内衬' },
+  { id: 'drive', name: '⑥ 导电除尘刷 + EPDM中鼓形驱动辊', color: '#64748b', desc: '弹簧浮动恒压20N，防跑偏自适应1.5~8mm垫' },
+  { id: 'elec', name: '⑦ ESP32-S3电控 + 双无刷电机 + 电池', color: '#10b981', desc: '右侧独立动力舱，支持USB-C 65W与扫码计费' },
+  { id: 'base', name: '⑧ 一体化下壳 + 磁吸抽拉集污槽', color: '#475569', desc: '底部一抽即倒30ml刮污废液与毛发集尘槽' }
+];
+
+const bomPanel = document.getElementById('bomPanel');
+GROUPS.forEach(g => {
+  const div = document.createElement('div');
+  div.className = 'bom-item';
+  div.dataset.id = g.id;
+  div.innerHTML = `<div class="bom-title"><span class="dot" style="background:${g.color}"></span>${g.name}</div><div class="bom-desc">${g.desc}</div>`;
+  div.onclick = () => {
+    selectedGroup = (selectedGroup === g.id) ? null : g.id;
+    document.querySelectorAll('.bom-item').forEach(el => el.classList.toggle('selected', el.dataset.id === selectedGroup));
+  };
+  bomPanel.appendChild(div);
+});
+
+document.getElementById('explodeSlider').oninput = (e) => {
+  explode = e.target.value / 100;
+  document.getElementById('explodeVal').textContent = e.target.value + '%';
+};
+document.getElementById('btnXray').onclick = (e) => {
+  xray = !xray;
+  e.target.classList.toggle('active', xray);
+};
+document.getElementById('btnMat').onclick = (e) => {
+  runMat = !runMat;
+  e.target.classList.toggle('active', runMat);
+  e.target.textContent = runMat ? '走垫清洁仿真: 开' : '走垫清洁仿真: 关';
+};
+document.getElementById('btnReset').onclick = () => {
+  yaw = -0.62; pitch = 0.46; zoom = 1.05; selectedGroup = null;
+  document.querySelectorAll('.bom-item').forEach(el => el.classList.remove('selected'));
+};
+
+canvas.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  yaw += (e.clientX - lastX) * 0.008;
+  pitch = Math.max(-1.2, Math.min(1.35, pitch + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom = Math.max(0.55, Math.min(2.2, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+}, { passive: false });
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * dpr;
+  canvas.height = canvas.clientHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// 3D Math & Solid Geometry Primitives (Units: mm scaled, X = length 740mm [-370..370], Z = depth 130mm [-65..65], Y = height up)
+function rot3D(x, y, z) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+  return [x1, y2, z2];
+}
+
+function project(pt, w, h) {
+  const fov = 950;
+  const dist = 1100;
+  const s = (fov / (dist + pt[2])) * zoom;
+  return [w * 0.44 + pt[0] * s, h * 0.53 - pt[1] * s, pt[2], s];
+}
+
+function shadeColor(hex, factor) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * factor)));
+  const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * factor)));
+  const b = Math.min(255, Math.max(0, Math.round((n & 255) * factor)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function addBox(faces, cx, cy, cz, dx, dy, dz, color, alpha, group) {
+  const hx = dx / 2, hy = dy / 2, hz = dz / 2;
+  const v = [
+    [cx-hx, cy-hy, cz-hz], [cx+hx, cy-hy, cz-hz], [cx+hx, cy+hy, cz-hz], [cx-hx, cy+hy, cz-hz],
+    [cx-hx, cy-hy, cz+hz], [cx+hx, cy-hy, cz+hz], [cx+hx, cy+hy, cz+hz], [cx-hx, cy+hy, cz+hz]
+  ];
+  const idx = [
+    [0,1,2,3, 0.78], [5,4,7,6, 0.88], [4,0,3,7, 0.70],
+    [1,5,6,2, 0.82], [3,2,6,7, 1.06], [4,5,1,0, 0.55]
+  ];
+  for (const f of idx) {
+    faces.push({ verts: [v[f[0]], v[f[1]], v[f[2]], v[f[3]]], color, shade: f[4], alpha, group });
+  }
+}
+
+function addCylinderX(faces, x1, x2, cy, cz, r, segs, color, alpha, group, spinPhase = 0, stripeColor = null) {
+  for (let i = 0; i < segs; i++) {
+    const a1 = (i / segs) * Math.PI * 2 + spinPhase;
+    const a2 = ((i + 1) / segs) * Math.PI * 2 + spinPhase;
+    const y1 = cy + Math.sin(a1) * r, z1 = cz + Math.cos(a1) * r;
+    const y2 = cy + Math.sin(a2) * r, z2 = cz + Math.cos(a2) * r;
+    const light = 0.68 + 0.36 * Math.max(0, Math.sin((a1 + a2) / 2 + 0.6));
+    const c = (stripeColor && i % 3 === 0) ? stripeColor : color;
+    faces.push({
+      verts: [[x1, y1, z1], [x2, y1, z1], [x2, y2, z2], [x1, y2, z2]],
+      color: c, shade: light, alpha, group
+    });
+  }
+}
+
+function buildScene() {
+  const faces = [];
+  const E = explode * 155; // vertical explosion amplitude
+
+  // 8. Base Lower Housing (y = -32 - E*0.9)
+  const yBase = -26 - E * 1.05;
+  addBox(faces, 0, yBase - 14, 0, 740, 22, 132, '#334155', 1, 'base');
+  addBox(faces, -28, yBase + 2, -61, 670, 14, 10, '#475569', 1, 'base');
+  addBox(faces, -28, yBase + 2, 61, 670, 14, 10, '#475569', 1, 'base');
+  // Adjustable Mat Width Guides
+  addBox(faces, -335, yBase + 12, -62, 18, 12, 16, '#0284c7', 1, 'base');
+  addBox(faces, 275, yBase + 12, -62, 18, 12, 16, '#0284c7', 1, 'base');
+  // Carry Strap on Left
+  addBox(faces, -386, yBase - 8, 0, 28, 8, 56, '#cbd5e1', 1, 'base');
+  // Slide-out Dirty Water & Dust Tray (slides forward along -Z when exploded)
+  const zTray = -6 - explode * 95;
+  addBox(faces, -30, yBase - 24, zTray, 580, 12, 46, '#0ea5e9', 0.85, 'base');
+
+  // 7. Right-Side Motor, ESP32-S3 PCB & Battery Bay (x = 305..365)
+  const yElec = -4 - E * 0.45;
+  const xElec = 328 + explode * 48;
+  addBox(faces, xElec, yElec - 4, 0, 68, 8, 112, '#10b981', 1, 'elec'); // ESP32-S3 PCB
+  addBox(faces, xElec, yElec + 5, -28, 26, 8, 26, '#e2e8f0', 1, 'elec'); // ESP32 RF shield
+  addCylinderX(faces, xElec - 32, xElec + 12, yElec + 16, -34, 12, 10, '#64748b', 1, 'elec'); // Drive BLDC
+  addCylinderX(faces, xElec - 32, xElec + 12, yElec + 16, -4, 11, 10, '#0284c7', 1, 'elec');  // Wet Brush BLDC
+  addBox(faces, xElec + 4, yElec + 14, 34, 52, 18, 38, '#2563eb', 1, 'elec'); // 4S Li-ion Battery
+  // 2x 4020 Air Knife Blowers
+  addBox(faces, -110, yElec + 24, 18, 42, 14, 40, '#f59e0b', 0.95, 'dry');
+  addBox(faces, 90, yElec + 24, 18, 42, 14, 40, '#f59e0b', 0.95, 'dry');
+
+  // Lower Rollers Layer (yLower = -14 - E*0.28)
+  const yLow = -13 - E * 0.30;
+  const spin = runMat ? animTime * 3.2 : 0;
+  // Anti-static Brush
+  addBox(faces, -30, yLow + 2, -52, 635, 10, 5, '#94a3b8', 1, 'drive');
+  // Stage 1 Lower EPDM Drive Roller
+  addCylinderX(faces, -345, 285, yLow, -36, 12, 12, '#475569', 1, 'drive', spin);
+  // Stage 2 Lower Counter-rotating Wet Roller + Red TPU Scraper
+  addCylinderX(faces, -345, 285, yLow, -8, 13, 14, '#0284c7', 1, 'wet', -spin * 2.5, '#7dd3fc');
+  addBox(faces, -30, yLow - 14, -4, 630, 4, 5, '#f43f5e', 1, 'wet');
+  // Stage 3 Lower PVA Absorbent Dry Roller
+  addCylinderX(faces, -345, 285, yLow, 22, 13, 12, '#d97706', 1, 'dry', spin, '#fde047');
+  // Stage 4 Lower UV-C 275nm Bar
+  addBox(faces, -30, yLow + 3, 47, 630, 6, 16, '#9333ea', 0.95, 'uv');
+
+  // Animated Yoga Mat Passing Through (at y = 0)
+  if (runMat) {
+    const matZOffset = ((animTime * 48) % 260) - 130;
+    // Dirty incoming half (-Z) & clean outgoing half (+Z)
+    addBox(faces, -30, 0, matZOffset - 75, 590, 5, 150, '#059669', 0.92, null);
+    addBox(faces, -30, 0, matZOffset + 75, 590, 5, 150, '#10b981', 0.95, null);
+  }
+
+  // Upper Quick-Release Cartridges Layer (yUp = +13 + E*0.42)
+  const yUp = 13 + E * 0.44;
+  // Stage 1 Upper Spring-loaded EPDM Roller
+  addCylinderX(faces, -345, 285, yUp, -36, 12, 12, '#64748b', 1, 'drive', -spin);
+  // Stage 2 Upper Wet Microfiber Cartridge + Ultrasonic Mist Bar
+  addCylinderX(faces, -345, 285, yUp, -8, 13, 14, '#0ea5e9', 1, 'wet', spin * 2.5, '#bae6fd');
+  addBox(faces, -30, yUp + 18, -8, 630, 6, 8, '#bae6fd', 0.9, 'capsule');
+  // Stage 3 Upper PVA Dry Cartridge
+  addCylinderX(faces, -345, 285, yUp, 22, 13, 12, '#f59e0b', 1, 'dry', -spin, '#fef08a');
+  // Stage 4 Upper UV-C 275nm Bar
+  addBox(faces, -30, yUp - 3, 47, 630, 6, 16, '#a855f7', 0.95, 'uv');
+
+  // 50ml Snap-in Cleaning Capsule + NFC
+  const yCap = 26 + E * 0.82;
+  addBox(faces, 275, yCap, -8, 52, 26, 48, '#38bdf8', 0.82, 'capsule');
+
+  // 1. Clamshell Top Lid + UV Viewing Strip + 1.3" OLED Screen
+  const yLid = 30 + E * 1.25;
+  const lidAlpha = xray ? 0.22 : 1.0;
+  addBox(faces, 0, yLid + 12, 0, 740, 20, 132, '#e2e8f0', lidAlpha, 'lid');
+  // Anti-UV Purple Window Strip on Lid
+  addBox(faces, -45, yLid + 23, 45, 580, 3, 14, '#7e22ce', xray ? 0.45 : 0.95, 'lid');
+  // 1.3" OLED Round Screen on Right Top
+  addCylinderX(faces, 326, 330, yLid + 24, 0, 22, 16, '#0f172a', 0.95, 'lid');
+
+  return faces;
+}
+
+function render(ts) {
+  animTime = ts * 0.001;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  const rawFaces = buildScene();
+  const projected = [];
+
+  for (const f of rawFaces) {
+    if (selectedGroup && f.group && f.group !== selectedGroup) {
+      f.alpha *= 0.16;
+    }
+    const rVerts = f.verts.map(v => rot3D(v[0], v[1], v[2]));
+    const avgZ = (rVerts[0][2] + rVerts[1][2] + rVerts[2][2] + rVerts[3][2]) * 0.25;
+    const pVerts = rVerts.map(rv => project(rv, w, h));
+    projected.push({ pVerts, avgZ, color: f.color, shade: f.shade, alpha: f.alpha, group: f.group });
+  }
+
+  // Painter's Algorithm back-to-front sort
+  projected.sort((a, b) => b.avgZ - a.avgZ);
+
+  for (const pf of projected) {
+    ctx.beginPath();
+    ctx.moveTo(pf.pVerts[0][0], pf.pVerts[0][1]);
+    for (let i = 1; i < pf.pVerts.length; i++) {
+      ctx.lineTo(pf.pVerts[i][0], pf.pVerts[i][1]);
+    }
+    ctx.closePath();
+    ctx.globalAlpha = pf.alpha;
+    ctx.fillStyle = shadeColor(pf.color, pf.shade);
+    ctx.fill();
+    ctx.strokeStyle = (selectedGroup && pf.group === selectedGroup) ? '#38bdf8' : 'rgba(15,23,42,0.32)';
+    ctx.lineWidth = (selectedGroup && pf.group === selectedGroup) ? 1.4 : 0.6;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

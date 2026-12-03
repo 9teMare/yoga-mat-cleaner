@@ -1,0 +1,21 @@
+# /etc/mosquitto/acl  —— 主题权限
+# %u = 用户名。设备的用户名 = device_id（如 yoga-001），所以每台设备只能读写自己的主题。
+
+pattern read  yoga-cleaner/%u/command
+pattern write yoga-cleaner/%u/ack
+pattern write yoga-cleaner/%u/state
+pattern write yoga-cleaner/%u/telemetry
+pattern write yoga-cleaner/%u/event
+pattern write yoga-cleaner/%u/availability
+
+# 后端：收所有设备消息、给所有设备发命令
+user yoga-backend
+topic readwrite yoga-cleaner/#
+
+# 模拟设备（可冒充任意 device_id）
+user yoga-mock
+topic readwrite yoga-cleaner/#
+
+# 调试账号（MQTTX）
+user yoga-debug
+topic readwrite yoga-cleaner/#

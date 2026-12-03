@@ -1,0 +1,355 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1160" width="1440" height="1160" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <linearGradient id="bg3d" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="topLidTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="topLidFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="topLidSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="wetCyl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="55%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <linearGradient id="dryCyl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="epdmCyl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="uvBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="50%" stop-color="#D8B4FE"/>
+      <stop offset="100%" stop-color="#7E22CE"/>
+    </linearGradient>
+    <linearGradient id="pcbGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="baseDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <filter id="uvBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1440" height="1160" fill="url(#bg3d)"/>
+
+  <!-- Isometric Grid Background Subtle Lines -->
+  <g stroke="#334155" stroke-opacity="0.22" stroke-width="1">
+    <line x1="0" y1="300" x2="1440" y2="1020"/>
+    <line x1="0" y1="500" x2="1320" y2="1160"/>
+    <line x1="200" y1="0" x2="1440" y2="620"/>
+    <line x1="0" y1="860" x2="1440" y2="140"/>
+    <line x1="0" y1="660" x2="1320" y2="0"/>
+    <line x1="200" y1="1160" x2="1440" y2="540"/>
+  </g>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#F8FAFC" font-size="26" font-weight="700">便携式桌面过垫清洁机 · 等轴测 3D 爆炸拆解图 (Exploded View)</text>
+  <text x="48" y="84" fill="#94A3B8" font-size="14">5-Layer Modular Assembly Architecture  |  上盖总成 · 快拆耗材层 · 紫外与雾化层 · 核心传动辊组 · 动力电控与集污底座</text>
+
+  <!-- Vertical Exploded Alignment Dashed Axes -->
+  <!-- Left Axis around (410, y) and Right Axis around (890, y) along isometric vector (+480, -210) -->
+  <g stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6,6">
+    <line x1="360" y1="220" x2="360" y2="965"/>
+    <line x1="860" y1="10" x2="860" y2="755"/>
+    <line x1="485" y1="282" x2="485" y2="1025"/>
+    <line x1="985" y1="72" x2="985" y2="815"/>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- LAYER 5 (BOTTOM): 下壳底座 + 抽拉集污槽 + 可调进垫导轨 (Center around y=900) -->
+  <!-- Isometric box: Front-Left=(340,930), Back-Left=(840,710), Back-Right=(995,788), Front-Right=(495,1008) -->
+  <!-- ========================================================================= -->
+  <g id="layer5-base">
+    <!-- Base Bottom Shadow -->
+    <polygon points="340,972 840,752 1005,834 505,1054" fill="#020617" opacity="0.65"/>
+
+    <!-- Base Cavity Top Plane -->
+    <polygon points="340,915 840,695 995,773 495,993" fill="url(#baseDark)" stroke="#64748B" stroke-width="2"/>
+    <!-- Inner Recessed Trough -->
+    <polygon points="368,912 818,714 942,776 492,974" fill="#090D16" stroke="#475569" stroke-width="1.5"/>
+    <!-- Internal Ribbing -->
+    <line x1="460" y1="872" x2="584" y2="934" stroke="#334155" stroke-width="2"/>
+    <line x1="580" y1="819" x2="704" y2="881" stroke="#334155" stroke-width="2"/>
+    <line x1="700" y1="766" x2="824" y2="828" stroke="#334155" stroke-width="2"/>
+
+    <!-- Base Front-Left Skirt -->
+    <polygon points="340,915 495,993 495,1032 340,954" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+    <!-- Base Front-Right Skirt (Long side) -->
+    <polygon points="495,993 995,773 995,812 495,1032" fill="#0F172A" stroke="#64748B" stroke-width="2"/>
+
+    <!-- Silicone Carry Strap on Front-Left -->
+    <path d="M 380,955 C 335,980 355,1012 415,982" fill="none" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>
+
+    <!--Adjustable Mat Width Guides on Entry Lip -->
+    <polygon points="405,942 430,931 446,939 421,950" fill="#0284C7" stroke="#BAE6FD" stroke-width="1.2"/>
+    <polygon points="845,748 870,737 886,745 861,756" fill="#0284C7" stroke="#BAE6FD" stroke-width="1.2"/>
+
+    <!-- Slide-out Magnetic Dirty Water & Dust Tray (Pulled out toward Front-Right) -->
+    <g transform="translate(85, 58)">
+      <!-- Dashed pull-out trajectory -->
+      <line x1="505" y1="922" x2="435" y2="885" stroke="#38BDF8" stroke-dasharray="4,4" stroke-width="1.5"/>
+      <polygon points="480,948 790,812 832,833 522,969" fill="#0EA5E9" fill-opacity="0.22" stroke="#38BDF8" stroke-width="1.8"/>
+      <polygon points="522,969 832,833 832,852 522,988" fill="#0369A1" stroke="#38BDF8" stroke-width="1.5"/>
+      <polygon points="480,948 522,969 522,988 480,967" fill="#0284C7" stroke="#38BDF8" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- LAYER 4: 右后侧动力电控总成 (Motors + ESP32-S3 PCB + Battery + Blowers)     -->
+  <!-- Positioned on Back-Right Bay around (860..1030, 560..690)                 -->
+  <!-- ========================================================================= -->
+  <g id="layer4-electronics">
+    <!-- Sub-frame tray for Electronics Bay -->
+    <polygon points="790,595 925,535 1035,590 900,650" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5"/>
+
+    <!-- ESP32-S3 Main Control PCB -->
+    <polygon points="810,582 895,544 955,574 870,612" fill="url(#pcbGreen)" stroke="#6EE7B7" stroke-width="1.5"/>
+    <!-- ESP32-S3 Wi-Fi/BLE Shielding Can -->
+    <polygon points="852,574 880,561 898,570 870,583" fill="#CBD5E1" stroke="#475569"/>
+    <text x="875" y="575" fill="#0F172A" font-size="7" font-weight="800" text-anchor="middle">ESP32</text>
+
+    <!-- 2x 24V BLDC Motors (Planetary Drive + High-speed Brush) -->
+    <!-- Motor 1 Cylinder -->
+    <polygon points="765,552 825,525 842,552 782,579" fill="#475569" stroke="#CBD5E1" stroke-width="1.4"/>
+    <ellipse cx="773" cy="565" rx="10" ry="15" transform="rotate(-24 773 565)" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>
+    <!-- Timing Belt Loop -->
+    <path d="M 762,562 L 732,590 L 742,602 L 774,572 Z" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="3,2"/>
+
+    <!-- Motor 2 Cylinder -->
+    <polygon points="815,522 875,495 892,522 832,549" fill="#475569" stroke="#CBD5E1" stroke-width="1.4"/>
+    <ellipse cx="823" cy="535" rx="10" ry="15" transform="rotate(-24 823 535)" fill="#38BDF8" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Mini Peristaltic Pump -->
+    <circle cx="932" cy="526" r="16" fill="#0284C7" stroke="#BAE6FD" stroke-width="1.8"/>
+    <circle cx="932" cy="526" r="7" fill="#0F172A"/>
+
+    <!-- 4S 2500mAh Li-ion Battery Pack + USB-C PD 65W Port -->
+    <polygon points="902,612 992,572 1022,588 932,628" fill="#2563EB" stroke="#93C5FD" stroke-width="1.5"/>
+    <polygon points="932,628 1022,588 1022,608 932,648" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.5"/>
+    <!-- USB-C Port -->
+    <rect x="976" y="604" width="14" height="6" rx="3" transform="rotate(-24 976 604)" fill="#F8FAFC"/>
+
+    <!-- 2x 4020 Blower Fans (Air Knife) -->
+    <g transform="translate(-145, 78)">
+      <polygon points="750,555 790,537 812,548 772,566" fill="#334155" stroke="#FBBF24" stroke-width="1.5"/>
+      <ellipse cx="781" cy="551" rx="11" ry="7" fill="#0F172A" stroke="#FBBF24"/>
+      <polygon points="650,599 690,581 712,592 672,610" fill="#334155" stroke="#FBBF24" stroke-width="1.5"/>
+      <ellipse cx="681" cy="595" rx="11" ry="7" fill="#0F172A" stroke="#FBBF24"/>
+    </g>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- LAYER 3: 下层核心传动胶辊 + 静电刷 + 下 UV-C 镜面灯槽 (Center y=660)       -->
+  <!-- Along axis vector dx=+450, dy=-198                                        -->
+  <!-- ========================================================================= -->
+  <g id="layer3-lower-rollers">
+    <!-- 3A: Anti-static Conductive Brush Strip -->
+    <polygon points="355,738 805,540 817,546 367,744" fill="#94A3B8" stroke="#E2E8F0" stroke-width="1"/>
+    <polygon points="357,730 807,532 815,540 365,738" fill="#334155" opacity="0.85"/>
+
+    <!-- 3B: EPDM Crowned Silicone Drive Roller -->
+    <polygon points="382,750 832,552 846,574 396,772" fill="url(#epdmCyl)" stroke="#CBD5E1" stroke-width="1.5"/>
+    <ellipse cx="389" cy="761" rx="9" ry="14" transform="rotate(-24 389 761)" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+
+    <!-- 3C: Lower Microfiber Wet Roller + TPU Scraper -->
+    <polygon points="424,772 874,574 888,597 438,795" fill="url(#wetCyl)" stroke="#BAE6FD" stroke-width="1.5"/>
+    <ellipse cx="431" cy="783" rx="9" ry="14" transform="rotate(-24 431 783)" fill="#E0F2FE" stroke="#0369A1" stroke-width="2"/>
+    <!-- Red TPU Scraper Strip underneath -->
+    <line x1="440" y1="798" x2="890" y2="600" stroke="#F43F5E" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- 3D: Lower PVA Absorbent Dry Roller -->
+    <polygon points="468,794 918,596 932,619 482,817" fill="url(#dryCyl)" stroke="#FEF08A" stroke-width="1.5"/>
+    <ellipse cx="475" cy="805" rx="9" ry="14" transform="rotate(-24 475 805)" fill="#FEF9C3" stroke="#B45309" stroke-width="2"/>
+
+    <!-- 3E: Lower 275nm UV-C LED Strip + ePTFE Reflector Trough -->
+    <polygon points="508,814 958,616 982,628 532,826" fill="url(#uvBar)" stroke="#F3E8FF" stroke-width="1.5" filter="url(#uvBlur)"/>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- LAYER 2: 快拆耗材层（用户日常免工具可拆洗滚筒 + 50ml 磁吸清洁胶囊）         -->
+  <!-- Center around y=475                                                       -->
+  <!-- ========================================================================= -->
+  <g id="layer2-consumables">
+    <!-- Upper Spring-Loaded EPDM Pressure Roller -->
+    <polygon points="382,555 832,357 846,379 396,577" fill="url(#epdmCyl)" stroke="#CBD5E1" stroke-width="1.5"/>
+    <ellipse cx="389" cy="566" rx="9" ry="14" transform="rotate(-24 389 566)" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+    <!-- Left & Right Coil Springs -->
+    <path d="M389,532 L395,537 L383,542 L395,547 L389,552" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+    <path d="M835,334 L841,339 L829,344 L841,349 L835,354" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+
+    <!-- Quick-Release Upper High-Density Microfiber Wet Roller Cartridge -->
+    <polygon points="424,578 874,380 890,405 440,603" fill="url(#wetCyl)" stroke="#E0F2FE" stroke-width="2"/>
+    <ellipse cx="432" cy="590" rx="10" ry="15" transform="rotate(-24 432 590)" fill="#38BDF8" stroke="#F8FAFC" stroke-width="2"/>
+    <!-- Blue Quick-Release Latch Tab -->
+    <polygon points="414,592 428,585 434,596 420,603" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.2"/>
+
+    <!-- Ultrasonic Micro-Mist Dispersion Bar above Wet Roller -->
+    <polygon points="426,536 876,338 886,344 436,542" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.4"/>
+
+    <!-- Quick-Release Upper 600GSM PVA Absorbent Roller Cartridge -->
+    <polygon points="468,602 918,404 934,429 484,627" fill="url(#dryCyl)" stroke="#FEF9C3" stroke-width="2"/>
+    <ellipse cx="476" cy="614" rx="10" ry="15" transform="rotate(-24 476 614)" fill="#FBBF24" stroke="#F8FAFC" stroke-width="2"/>
+    <!-- Amber Quick-Release Latch Tab -->
+    <polygon points="458,616 472,609 478,620 464,627" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"/>
+
+    <!-- Upper 275nm UV-C LED PCB Bar -->
+    <polygon points="508,622 958,424 980,435 530,633" fill="url(#uvBar)" stroke="#F3E8FF" stroke-width="1.5" filter="url(#uvBlur)"/>
+
+    <!-- Snap-in 50ml Amino-Acid Fast-Dry Cleaning Capsule + NFC Tag -->
+    <g transform="translate(36, -42)">
+      <polygon points="835,365 895,338 932,357 872,384" fill="#38BDF8" fill-opacity="0.45" stroke="#E0F2FE" stroke-width="2"/>
+      <polygon points="872,384 932,357 932,392 872,419" fill="#0284C7" fill-opacity="0.7" stroke="#BAE6FD" stroke-width="1.8"/>
+      <polygon points="835,365 872,384 872,419 835,400" fill="#0369A1" fill-opacity="0.75" stroke="#BAE6FD" stroke-width="1.8"/>
+      <!-- NFC Chip Ring -->
+      <ellipse cx="884" cy="361" rx="12" ry="7" fill="none" stroke="#FEF08A" stroke-width="1.8" stroke-dasharray="3,2"/>
+    </g>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- LAYER 1 (TOP): 阳极氧化铝/PC翻盖上壳 + UV透视光窗 + 1.3" OLED圆屏          -->
+  <!-- Isometric Shell around y=240                                              -->
+  <!-- ========================================================================= -->
+  <g id="layer1-top-shell">
+    <!-- Top Clamshell Upper Surface -->
+    <polygon points="340,335 840,115 995,193 495,413" fill="url(#topLidTop)" stroke="#94A3B8" stroke-width="2"/>
+    <!-- Front-Left Rounded Skirt -->
+    <polygon points="340,335 495,413 495,446 340,368" fill="url(#topLidFront)" stroke="#64748B" stroke-width="2"/>
+    <!-- Front-Right Long Skirt -->
+    <polygon points="495,413 995,193 995,226 495,446" fill="url(#topLidSide)" stroke="#475569" stroke-width="2"/>
+
+    <!-- Anti-UV Tinted Viewing Window Strip on Top Lid -->
+    <polygon points="452,334 812,175 828,183 468,342" fill="#3B0764" stroke="#A855F7" stroke-width="1.8"/>
+    <line x1="462" y1="336" x2="818" y2="179" stroke="#D8B4FE" stroke-width="3" filter="url(#uvBlur)"/>
+
+    <!-- Capsule Top Window Cutout -->
+    <polygon points="835,172 885,150 912,164 862,186" fill="#0EA5E9" fill-opacity="0.3" stroke="#0284C7" stroke-width="1.5"/>
+
+    <!-- 1.3-inch OLED Round Display Module Floating slightly above Right Bay -->
+    <g transform="translate(0, -34)">
+      <line x1="912" y1="185" x2="912" y2="218" stroke="#34D399" stroke-dasharray="3,3" stroke-width="1.5"/>
+      <ellipse cx="912" cy="180" rx="28" ry="17" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2"/>
+      <ellipse cx="912" cy="178" rx="21" ry="12" fill="#020617" stroke="#34D399" stroke-width="1"/>
+      <text x="912" y="181" fill="#34D399" font-size="9" font-weight="700" text-anchor="middle">OLED</text>
+    </g>
+
+    <!-- Hall Interlock Magnet on Front Lip -->
+    <rect x="486" y="432" width="12" height="8" rx="2" fill="#22C55E"/>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- NUMBERED CALLOUT LINES & BOM ANNOTATIONS (LEFT & RIGHT COLUMNS)           -->
+  <!-- ========================================================================= -->
+  <g font-size="13" fill="#F8FAFC">
+    <!-- Left Side Callouts -->
+    <!-- ① Top Lid -->
+    <line x1="375" y1="325" x2="275" y2="255" stroke="#94A3B8" stroke-width="1.5"/>
+    <circle cx="275" cy="255" r="3.5" fill="#38BDF8"/>
+    <rect x="36" y="226" width="232" height="54" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#475569"/>
+    <text x="50" y="248" fill="#38BDF8" font-weight="700">① 蚌壳式翻盖上壳总成</text>
+    <text x="50" y="268" fill="#94A3B8" font-size="11.5">PC+ABS / 阳极铝顶饰 + 防UV紫光透视窗</text>
+
+    <!-- ② Floating Pressure Roller -->
+    <line x1="385" y1="556" x2="275" y2="455" stroke="#94A3B8" stroke-width="1.5"/>
+    <circle cx="275" cy="455" r="3.5" fill="#38BDF8"/>
+    <rect x="36" y="426" width="232" height="54" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#475569"/>
+    <text x="50" y="448" fill="#38BDF8" font-weight="700">② 弹簧浮动上压胶辊</text>
+    <text x="50" y="468" fill="#94A3B8" font-size="11.5">双端螺旋簧恒压20N，自适应1.5~8mm垫厚</text>
+
+    <!-- ③ Quick-Release Wet & Dry Cartridges -->
+    <line x1="432" y1="595" x2="275" y2="565" stroke="#38BDF8" stroke-width="1.5"/>
+    <line x1="472" y1="618" x2="275" y2="565" stroke="#FBBF24" stroke-width="1.5"/>
+    <circle cx="275" cy="565" r="3.5" fill="#FBBF24"/>
+    <rect x="36" y="534" width="232" height="62" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#0284C7"/>
+    <text x="50" y="556" fill="#7DD3FC" font-weight="700">③ 快拆耗材双辊芯 (免工具拆洗)</text>
+    <text x="50" y="575" fill="#CBD5E1" font-size="11.5">蓝: 高密超纤差速湿辊 | 黄: 600GSM吸水干辊</text>
+    <text x="50" y="590" fill="#94A3B8" font-size="10.5">卡扣式设计，3秒单手抽出冲洗或更换</text>
+
+    <!-- ④ Lower Drive Roller + Anti-static Brush -->
+    <line x1="389" y1="761" x2="275" y2="735" stroke="#94A3B8" stroke-width="1.5"/>
+    <circle cx="275" cy="735" r="3.5" fill="#34D399"/>
+    <rect x="36" y="706" width="232" height="58" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#475569"/>
+    <text x="50" y="728" fill="#34D399" font-weight="700">④ 导电除尘毛刷 + 中鼓形主动胶辊</text>
+    <text x="50" y="748" fill="#94A3B8" font-size="11.5">扫除毛发皮屑；微鼓形EPDM辊防走垫跑偏</text>
+
+    <!-- ⑤ Base Housing & Carry Strap -->
+    <line x1="358" y1="955" x2="275" y2="925" stroke="#94A3B8" stroke-width="1.5"/>
+    <circle cx="275" cy="925" r="3.5" fill="#CBD5E1"/>
+    <rect x="36" y="896" width="232" height="58" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#475569"/>
+    <text x="50" y="918" fill="#E2E8F0" font-weight="700">⑤ 一体化底座 + 便携硅胶提手</text>
+    <text x="50" y="938" fill="#94A3B8" font-size="11.5">入口带610~680mm可调限位夹与霍尔联锁</text>
+
+    <!-- Right Side Callouts -->
+    <!-- ⑥ 1.3" OLED Display -->
+    <line x1="938" y1="142" x2="1085" y2="142" stroke="#34D399" stroke-width="1.5"/>
+    <circle cx="1085" cy="142" r="3.5" fill="#34D399"/>
+    <rect x="1095" y="114" width="308" height="56" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#34D399"/>
+    <text x="1110" y="136" fill="#34D399" font-weight="700">⑥ 1.3寸 OLED 旋钮/触控交互圆屏</text>
+    <text x="1110" y="156" fill="#94A3B8" font-size="11.5">显示PU/TPE档位、倒计时、胶囊液量与扫码界面</text>
+
+    <!-- ⑦ 50ml NFC Capsule + Mist Bar -->
+    <line x1="958" y1="322" x2="1085" y2="285" stroke="#38BDF8" stroke-width="1.5"/>
+    <circle cx="1085" cy="285" r="3.5" fill="#38BDF8"/>
+    <rect x="1095" y="256" width="308" height="62" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#38BDF8"/>
+    <text x="1110" y="278" fill="#38BDF8" font-weight="700">⑦ 50ml 磁吸清洁液胶囊 (内置NFC芯片)</text>
+    <text x="1110" y="298" fill="#CBD5E1" font-size="11.5">氨基酸去汗脂快干配方 + 113kHz超声波微雾导流管</text>
+    <text x="1110" y="313" fill="#94A3B8" font-size="10.5">耗材防伪识别与余量精准倒计（核心复购来源）</text>
+
+    <!-- ⑧ Dual 275nm UV-C LED Bars -->
+    <line x1="972" y1="430" x2="1085" y2="415" stroke="#C084FC" stroke-width="1.5"/>
+    <line x1="972" y1="622" x2="1085" y2="415" stroke="#C084FC" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <circle cx="1085" cy="415" r="3.5" fill="#C084FC"/>
+    <rect x="1095" y="388" width="308" height="58" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#A855F7"/>
+    <text x="1110" y="410" fill="#D8B4FE" font-weight="700">⑧ 上下双阵面 275nm UV-C 深紫外灯板</text>
+    <text x="1110" y="430" fill="#94A3B8" font-size="11.5">铝基板散热 + ePTFE高反射腔，双面同步消杀真菌</text>
+
+    <!-- ⑨ Dual BLDC Motors + Peristaltic Pump + Blowers -->
+    <line x1="948" y1="526" x2="1085" y2="535" stroke="#FBBF24" stroke-width="1.5"/>
+    <circle cx="1085" cy="535" r="3.5" fill="#FBBF24"/>
+    <rect x="1095" y="506" width="308" height="62" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#FBBF24"/>
+    <text x="1110" y="528" fill="#FBBF24" font-weight="700">⑨ 右侧独立动力与微风刀模组</text>
+    <text x="1110" y="548" fill="#CBD5E1" font-size="11.5">24V行星减速走垫电机 + 差速刷电机 + 微型蠕动泵</text>
+    <text x="1110" y="563" fill="#94A3B8" font-size="10.5">+ 2颗4020涡轮鼓风机（窄缝风刀加速挥发）</text>
+
+    <!-- ⑩ ESP32-S3 PCB + Battery/USB-C -->
+    <line x1="995" y1="596" x2="1085" y2="665" stroke="#10B981" stroke-width="1.5"/>
+    <circle cx="1085" cy="665" r="3.5" fill="#10B981"/>
+    <rect x="1095" y="636" width="308" height="60" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#10B981"/>
+    <text x="1110" y="658" fill="#34D399" font-weight="700">⑩ ESP32-S3 主控板 + 65W PD / 4S锂电包</text>
+    <text x="1110" y="678" fill="#94A3B8" font-size="11.5">集成BLE/Wi-Fi扫码计费、堵转退垫保护与Type-C供电</text>
+
+    <!-- ⑪ Magnetic Dirty Water & Dust Tray -->
+    <line x1="912" y1="898" x2="1085" y2="885" stroke="#38BDF8" stroke-width="1.5"/>
+    <circle cx="1085" cy="885" r="3.5" fill="#38BDF8"/>
+    <rect x="1095" y="856" width="308" height="58" rx="8" fill="#0F172A" fill-opacity="0.9" stroke="#38BDF8"/>
+    <text x="1110" y="878" fill="#7DD3FC" font-weight="700">⑪ 底部磁吸抽拉式集尘 + 30ml 废液一体槽</text>
+    <text x="1110" y="898" fill="#94A3B8" font-size="11.5">承接TPU刮条刮下的脏液与毛发，一抽即倒免脏手</text>
+  </g>
+
+  <!-- Footer Legend -->
+  <rect x="48" y="1080" width="1344" height="50" rx="10" fill="#0F172A" stroke="#334155"/>
+  <circle cx="78" cy="1105" r="7" fill="#38BDF8"/><text x="94" y="1110" fill="#CBD5E1" font-size="12.5">蓝色组件：微湿给液与差速擦洗系统</text>
+  <circle cx="348" cy="1105" r="7" fill="#FBBF24"/><text x="364" y="1110" fill="#CBD5E1" font-size="12.5">琥珀色组件：PVA虹吸压干与风刀速干系统</text>
+  <circle cx="658" cy="1105" r="7" fill="#A855F7"/><text x="674" y="1110" fill="#CBD5E1" font-size="12.5">紫色组件：275nm深紫外反射杀菌腔</text>
+  <circle cx="938" cy="1105" r="7" fill="#10B981"/><text x="954" y="1110" fill="#CBD5E1" font-size="12.5">绿色组件：ESP32-S3智能电控与传感器闭环</text>
+</svg>

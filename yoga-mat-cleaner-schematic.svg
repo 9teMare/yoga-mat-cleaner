@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 980" width="1440" height="980" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="shellGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="50%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="darkMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="matGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="45%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="wetRoller" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="dryRoller" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="driveRoller" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="uvGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#C084FC" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="mistGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.05"/>
+    </linearGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+    <marker id="arrowDim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#94A3B8"/>
+    </marker>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1440" height="980" fill="url(#bgGrad)"/>
+  <!-- Subtle Grid -->
+  <g stroke="#334155" stroke-width="0.5" stroke-opacity="0.35">
+    <path d="M0 160 H1440 M0 320 H1440 M0 480 H1440 M0 640 H1440 M0 800 H1440"/>
+    <path d="M240 0 V980 M480 0 V980 M720 0 V980 M960 0 V980 M1200 0 V980"/>
+  </g>
+
+  <!-- Header -->
+  <text x="48" y="52" fill="#F8FAFC" font-size="26" font-weight="700">便携式桌面过垫清洁机 · 产品外观与内部四级流水线原理图</text>
+  <text x="48" y="82" fill="#94A3B8" font-size="14">Portable Pass-Through Yoga Mat Cleaner — Exterior &amp; 4-Stage Cross-Section Engineering Schematic  |  整机尺寸: 740 × 130 × 110 mm  |  重量: ~2.8 kg  |  峰值功率: 60W (USB-C PD)</text>
+
+  <!-- ==================== SECTION 1: TOP EXTERIOR & INDUSTRIAL DESIGN ==================== -->
+  <rect x="40" y="104" width="1360" height="276" rx="16" fill="#1E293B" fill-opacity="0.7" stroke="#475569" stroke-width="1"/>
+  <text x="64" y="136" fill="#38BDF8" font-size="16" font-weight="700">01 / 产品工业设计俯视与正面形态（手提音箱级便携长条盒）</text>
+
+  <!-- Top-Down Exterior View (Left-Center) -->
+  <g transform="translate(100, 168)">
+    <!-- Yoga mat passing through top view -->
+    <rect x="75" y="-18" width="430" height="176" rx="6" fill="#065F46" fill-opacity="0.55" stroke="#10B981" stroke-dasharray="5,4"/>
+    <text x="290" y="-4" fill="#34D399" font-size="11" text-anchor="middle">610 ~ 680mm 瑜伽垫自动居中穿过</text>
+
+    <!-- Carry Strap Left -->
+    <path d="M 0 48 Q -32 48 -32 70 Q -32 92 0 92" fill="none" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+    <!-- Main Elongated Body (740mm scaled to 580px) -->
+    <rect x="0" y="18" width="580" height="104" rx="26" fill="url(#shellGrad)" stroke="#64748B" stroke-width="2"/>
+    <!-- Clamshell Split Seam -->
+    <line x1="22" y1="40" x2="558" y2="40" stroke="#94A3B8" stroke-width="1"/>
+    <line x1="22" y1="100" x2="558" y2="100" stroke="#94A3B8" stroke-width="1"/>
+
+    <!-- Entry Adjustable Guides -->
+    <rect x="68" y="12" width="14" height="12" rx="3" fill="#0284C7"/>
+    <rect x="498" y="12" width="14" height="12" rx="3" fill="#0284C7"/>
+    <text x="60" y="10" fill="#7DD3FC" font-size="11" text-anchor="end">可调限位夹</text>
+
+    <!-- UV-C Viewing Strip Window -->
+    <rect x="110" y="64" width="320" height="12" rx="6" fill="#3B0764" stroke="#7E22CE" stroke-width="1.5"/>
+    <rect x="116" y="67" width="308" height="6" rx="3" fill="#C084FC" filter="url(#glow)"/>
+    <text x="270" y="92" fill="#334155" font-size="11" font-weight="600" text-anchor="middle">防紫外亚克力透视光带 (405nm 杀菌状态指示)</text>
+
+    <!-- Snap-in Liquid Capsule on Right Side -->
+    <rect x="452" y="47" width="46" height="46" rx="10" fill="#0EA5E9" fill-opacity="0.25" stroke="#0284C7" stroke-width="1.8"/>
+    <circle cx="475" cy="70" r="11" fill="#38BDF8"/>
+    <text x="475" y="74" fill="#0F172A" font-size="9" font-weight="700" text-anchor="middle">50ml</text>
+
+    <!-- 1.3" OLED Round Screen + Touch Buttons on Right Motor Bay -->
+    <circle cx="532" cy="70" r="21" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+    <text x="532" y="68" fill="#34D399" font-size="9" font-weight="700" text-anchor="middle">PU模式</text>
+    <text x="532" y="80" fill="#38BDF8" font-size="8" text-anchor="middle">42s 干爽</text>
+
+    <!-- Dimension Annotations -->
+    <line x1="0" y1="146" x2="580" y2="146" stroke="#94A3B8" stroke-width="1.2" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
+    <text x="290" y="164" fill="#CBD5E1" font-size="12" text-anchor="middle">整机长度 740 mm（有效过垫宽幅 685 mm + 右侧动力电控舱 55 mm）</text>
+
+    <line x1="602" y1="18" x2="602" y2="122" stroke="#94A3B8" stroke-width="1.2" marker-start="url(#arrowDim)" marker-end="url(#arrowDim)"/>
+    <text x="614" y="74" fill="#CBD5E1" font-size="12">宽 130 mm</text>
+  </g>
+
+  <!-- Key Specs Cards (Right Side of Section 1) -->
+  <g transform="translate(830, 150)">
+    <rect x="0" y="0" width="255" height="92" rx="12" fill="#0F172A" stroke="#334155"/>
+    <text x="18" y="28" fill="#34D399" font-size="13" font-weight="700">免水箱 · 微湿快干闭环</text>
+    <text x="18" y="50" fill="#CBD5E1" font-size="12">单张垫仅耗液 3~5 ml（50ml 洗 12 张）</text>
+    <text x="18" y="70" fill="#94A3B8" font-size="11">无沉重清水/污水箱，任意角度拎走不漏液</text>
+
+    <rect x="275" y="0" width="265" height="92" rx="12" fill="#0F172A" stroke="#334155"/>
+    <text x="293" y="28" fill="#38BDF8" font-size="13" font-weight="700">蚌壳式一键开盖换芯</text>
+    <text x="293" y="50" fill="#CBD5E1" font-size="12">像打印机换硒鼓一样拆洗湿辊/吸水辊</text>
+    <text x="293" y="70" fill="#94A3B8" font-size="11">霍尔开关硬件级联锁，开盖 1ms 断 UV 电</text>
+
+    <rect x="0" y="108" width="255" height="92" rx="12" fill="#0F172A" stroke="#334155"/>
+    <text x="18" y="136" fill="#FBBF24" font-size="13" font-weight="700">全材质自适应 (1.5 ~ 8 mm)</text>
+    <text x="18" y="158" fill="#CBD5E1" font-size="12">PU 天然橡胶吸汗垫 / TPE / PVC 通用</text>
+    <text x="18" y="178" fill="#94A3B8" font-size="11">NFC 贴片自动识别垫子材质切换转速液量</text>
+
+    <rect x="275" y="108" width="265" height="92" rx="12" fill="#0F172A" stroke="#334155"/>
+    <text x="293" y="136" fill="#C084FC" font-size="13" font-weight="700">42 秒全自动走垫即干</text>
+    <text x="293" y="158" fill="#CBD5E1" font-size="12">USB-C 65W 供电 或 内置 4S 锂电无线用</text>
+    <text x="293" y="178" fill="#94A3B8" font-size="11">运行噪音 &lt; 55 dB，馆内课间安静使用</text>
+  </g>
+
+  <!-- ==================== SECTION 2: CROSS-SECTION 4-STAGE PIPELINE ==================== -->
+  <rect x="40" y="400" width="1360" height="545" rx="16" fill="#1E293B" fill-opacity="0.7" stroke="#475569" stroke-width="1"/>
+  <text x="64" y="434" fill="#34D399" font-size="16" font-weight="700">02 / 内部横截面四级流水线原理图（侧视剖面 A-A · 从左向右走垫）</text>
+
+  <!-- Outer Machine Cross-Section Housing -->
+  <g transform="translate(140, 475)">
+    <!-- Upper Clamshell Housing -->
+    <path d="M 40 130 L 65 40 Q 75 16 105 16 L 1035 16 Q 1065 16 1075 40 L 1100 130 L 1040 130 L 1040 156 L 100 156 L 100 130 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+    <!-- Lower Base Housing -->
+    <path d="M 40 212 L 100 212 L 100 186 L 1040 186 L 1040 212 L 1100 212 L 1080 320 Q 1072 342 1045 342 L 95 342 Q 68 342 60 320 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+
+    <!-- Stage Divider Dashed Lines -->
+    <g stroke="#475569" stroke-width="1.2" stroke-dasharray="6,6">
+      <line x1="305" y1="16" x2="305" y2="342"/>
+      <line x1="575" y1="16" x2="575" y2="342"/>
+      <line x1="835" y1="16" x2="835" y2="342"/>
+    </g>
+
+    <!-- Stage Headers Inside Housing -->
+    <rect x="115" y="26" width="175" height="24" rx="6" fill="#334155"/>
+    <text x="202" y="43" fill="#E2E8F0" font-size="12" font-weight="700" text-anchor="middle">第1级：除尘与自适应进垫</text>
+
+    <rect x="320" y="26" width="240" height="24" rx="6" fill="#0369A1"/>
+    <text x="440" y="43" fill="#F0F9FF" font-size="12" font-weight="700" text-anchor="middle">第2级：微雾给液 + 逆向差速去污</text>
+
+    <rect x="590" y="26" width="230" height="24" rx="6" fill="#B45309"/>
+    <text x="705" y="43" fill="#FEF3C7" font-size="12" font-weight="700" text-anchor="middle">第3级：高吸液对压 + 窄缝风刀瞬干</text>
+
+    <rect x="850" y="26" width="185" height="24" rx="6" fill="#6B21A8"/>
+    <text x="942" y="43" fill="#F3E8FF" font-size="12" font-weight="700" text-anchor="middle">第4级：双面 UV-C 镜面杀菌</text>
+
+    <!-- YOGA MAT PASSING THROUGH (y=164 to 178, thickness 14px) -->
+    <!-- Dirty layer before Stage 2 -->
+    <rect x="-70" y="160" width="510" height="5" fill="#F59E0B" opacity="0.85"/>
+    <text x="10" y="152" fill="#FBBF24" font-size="12" font-weight="600">脏瑜伽垫喂入 (汗盐+皮脂+毛发)</text>
+    <!-- Main Mat Body -->
+    <rect x="-70" y="164" width="1280" height="14" rx="3" fill="url(#matGrad)"/>
+    <!-- Feed Direction Arrows -->
+    <line x1="-60" y1="196" x2="25" y2="196" stroke="#34D399" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+    <text x="-18" y="214" fill="#34D399" font-size="11" font-weight="700" text-anchor="middle">42 mm/s</text>
+
+    <line x1="1115" y1="196" x2="1200" y2="196" stroke="#34D399" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+    <text x="1158" y="152" fill="#34D399" font-size="12" font-weight="700" text-anchor="middle">洁净 · 100%触干输出</text>
+
+    <!-- ====== STAGE 1 COMPONENTS ====== -->
+    <!-- Anti-static Bristle Brush -->
+    <rect x="122" y="118" width="12" height="22" fill="#94A3B8"/>
+    <path d="M124 140 L120 162 M128 140 L126 162 M132 140 L132 162" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="122" y="202" width="12" height="22" fill="#94A3B8"/>
+    <path d="M124 202 L120 179 M128 202 L126 179 M132 202 L132 179" stroke="#CBD5E1" stroke-width="2"/>
+    <!-- Falling hair/dust -->
+    <circle cx="122" cy="242" r="2" fill="#FBBF24"/>
+    <circle cx="130" cy="254" r="2.5" fill="#CBD5E1"/>
+    <circle cx="125" cy="266" r="2" fill="#FBBF24"/>
+    <!-- Dust Tray -->
+    <rect x="104" y="294" width="66" height="32" rx="4" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
+    <text x="137" y="314" fill="#94A3B8" font-size="10" text-anchor="middle">抽拉集尘槽</text>
+
+    <!-- Entry IR Sensor Pair (IR-1) -->
+    <rect x="166" y="138" width="10" height="12" rx="2" fill="#EF4444"/>
+    <rect x="166" y="192" width="10" height="12" rx="2" fill="#EF4444"/>
+    <line x1="171" y1="150" x2="171" y2="192" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="171" y="132" fill="#FCA5A5" font-size="10" text-anchor="middle">IR-1唤醒</text>
+
+    <!-- Spring-loaded Upper Silicone Roller -->
+    <!-- Spring graphic -->
+    <path d="M235 64 L245 70 L225 76 L245 82 L225 88 L235 94" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+    <text x="235" y="59" fill="#7DD3FC" font-size="10" text-anchor="middle">弹簧浮动恒压 (20N)</text>
+    <circle cx="235" cy="132" r="31" fill="url(#driveRoller)" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="235" cy="132" r="9" fill="#0F172A"/>
+    <!-- Rotation arrow clockwise -->
+    <path d="M 218 115 A 22 22 0 0 1 252 115" fill="none" stroke="#E2E8F0" stroke-width="2" marker-end="url(#arrowDim)"/>
+
+    <!-- Lower Driven EPDM Silicone Roller -->
+    <circle cx="235" cy="210" r="31" fill="url(#driveRoller)" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="235" cy="210" r="9" fill="#0F172A"/>
+    <path d="M 252 227 A 22 22 0 0 1 218 227" fill="none" stroke="#E2E8F0" stroke-width="2" marker-end="url(#arrowDim)"/>
+    <text x="235" y="260" fill="#CBD5E1" font-size="11" text-anchor="middle">EPDM 中鼓形防偏主动胶辊</text>
+    <text x="235" y="276" fill="#94A3B8" font-size="10" text-anchor="middle">(24V 行星减速无刷电机驱动)</text>
+
+    <!-- Anti-wrap Comb Teeth between Stage 1 and 2 -->
+    <polygon points="325,158 345,158 340,146" fill="#F43F5E"/>
+    <text x="336" y="140" fill="#FDA4AF" font-size="10" text-anchor="middle">防卷垫梳齿</text>
+
+    <!-- ====== STAGE 2 COMPONENTS ====== -->
+    <!-- 50ml Capsule + Peristaltic Pump + Ultrasonic Mist -->
+    <rect x="355" y="58" width="58" height="34" rx="6" fill="#0284C7" fill-opacity="0.35" stroke="#38BDF8" stroke-width="1.5"/>
+    <text x="384" y="74" fill="#E0F2FE" font-size="10" font-weight="700" text-anchor="middle">50ml胶囊</text>
+    <text x="384" y="86" fill="#7DD3FC" font-size="9" text-anchor="middle">氨基酸快干液</text>
+
+    <!-- Peristaltic Pump -->
+    <circle cx="442" cy="75" r="15" fill="#0F172A" stroke="#38BDF8" stroke-width="1.8"/>
+    <circle cx="442" cy="75" r="7" fill="none" stroke="#38BDF8" stroke-dasharray="4,3" stroke-width="2"/>
+    <line x1="413" y1="75" x2="427" y2="75" stroke="#38BDF8" stroke-width="2"/>
+    <line x1="457" y1="75" x2="482" y2="75" stroke="#38BDF8" stroke-width="2"/>
+    <text x="442" y="102" fill="#7DD3FC" font-size="9.5" text-anchor="middle">微型蠕动泵</text>
+
+    <!-- Mist Nozzle spraying onto Wet Roller -->
+    <rect x="476" y="68" width="18" height="16" rx="3" fill="#38BDF8"/>
+    <polygon points="485,84 452,118 504,118" fill="url(#mistGlow)"/>
+    <text x="528" y="80" fill="#38BDF8" font-size="10">超声波微雾 (3~5ml)</text>
+
+    <!-- Counter-Rotating High-Speed Microfiber Wet Rollers -->
+    <circle cx="445" cy="129" r="35" fill="url(#wetRoller)" stroke="#BAE6FD" stroke-width="2.5" stroke-dasharray="5,2"/>
+    <circle cx="445" cy="129" r="10" fill="#0F172A"/>
+    <!-- Reverse Counter-Rotation Arrow -->
+    <path d="M 465 112 A 24 24 0 0 0 425 112" fill="none" stroke="#FFFFFF" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+    <text x="445" y="150" fill="#0F172A" font-size="9.5" font-weight="800" text-anchor="middle">2.8x 逆向擦洗</text>
+
+    <circle cx="445" cy="213" r="35" fill="url(#wetRoller)" stroke="#BAE6FD" stroke-width="2.5" stroke-dasharray="5,2"/>
+    <circle cx="445" cy="213" r="10" fill="#0F172A"/>
+    <path d="M 425 230 A 24 24 0 0 0 465 230" fill="none" stroke="#FFFFFF" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+
+    <!-- TPU Scraper Blade & Dirty Droplet Tank (30ml) -->
+    <line x1="468" y1="240" x2="482" y2="262" stroke="#F43F5E" stroke-width="4" stroke-linecap="round"/>
+    <text x="518" y="256" fill="#FDA4AF" font-size="10" text-anchor="middle">TPU自洁刮污条</text>
+    <circle cx="476" cy="272" r="2.5" fill="#38BDF8"/>
+    <circle cx="479" cy="283" r="2.5" fill="#0284C7"/>
+    <rect x="420" y="294" width="105" height="32" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+    <text x="472" y="314" fill="#7DD3FC" font-size="10" text-anchor="middle">30ml 磁吸刮污废液槽</text>
+
+    <!-- Thin micro-moisture film between Stage 2 and Stage 3 -->
+    <rect x="480" y="161" width="185" height="3" fill="#38BDF8" opacity="0.8"/>
+
+    <!-- ====== STAGE 3 COMPONENTS ====== -->
+    <!-- High-GSM PVA / Microfiber Absorbent Pressing Rollers -->
+    <circle cx="670" cy="128" r="36" fill="url(#dryRoller)" stroke="#FEF08A" stroke-width="2"/>
+    <circle cx="670" cy="128" r="10" fill="#0F172A"/>
+    <path d="M 652 110 A 24 24 0 0 1 688 110" fill="none" stroke="#0F172A" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+    <circle cx="670" cy="214" r="36" fill="url(#dryRoller)" stroke="#FEF08A" stroke-width="2"/>
+    <circle cx="670" cy="214" r="10" fill="#0F172A"/>
+    <path d="M 688 232 A 24 24 0 0 1 652 232" fill="none" stroke="#0F172A" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+    <text x="670" y="78" fill="#FDE68A" font-size="11" font-weight="600" text-anchor="middle">600GSM 超纤/PVA 压吸干辊</text>
+    <text x="670" y="268" fill="#FDE68A" font-size="10.5" text-anchor="middle">毛细虹吸印干 95% 微水膜</text>
+
+    <!-- 4020 Blower Air Knife -->
+    <rect x="752" y="66" width="54" height="44" rx="8" fill="#334155" stroke="#FBBF24" stroke-width="1.5"/>
+    <circle cx="779" cy="88" r="14" fill="#0F172A" stroke="#FBBF24" stroke-width="1.2"/>
+    <text x="779" y="60" fill="#FBBF24" font-size="10" text-anchor="middle">4020 涡轮风刀</text>
+    <!-- Narrow Air Knife Nozzle -->
+    <polygon points="772,110 786,110 778,154 772,154" fill="#FBBF24" opacity="0.45"/>
+    <line x1="775" y1="115" x2="768" y2="156" stroke="#FBBF24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+    <rect x="752" y="232" width="54" height="44" rx="8" fill="#334155" stroke="#FBBF24" stroke-width="1.5"/>
+    <circle cx="779" cy="254" r="14" fill="#0F172A" stroke="#FBBF24" stroke-width="1.2"/>
+    <line x1="775" y1="227" x2="768" y2="186" stroke="#FBBF24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+    <text x="779" y="294" fill="#FDE68A" font-size="10" text-anchor="middle">窄缝高速冷风挥发残余湿气</text>
+
+    <!-- ====== STAGE 4 COMPONENTS ====== -->
+    <!-- ePTFE Mirror Reflective Chamber -->
+    <rect x="862" y="88" width="136" height="166" rx="8" fill="url(#uvGlow)" stroke="#E9D5FF" stroke-width="2"/>
+    <!-- Top UV-C LED PCB Bar -->
+    <rect x="874" y="92" width="112" height="10" rx="2" fill="#E2E8F0"/>
+    <g fill="#A855F7">
+      <rect x="882" y="102" width="10" height="6" rx="1"/>
+      <rect x="904" y="102" width="10" height="6" rx="1"/>
+      <rect x="926" y="102" width="10" height="6" rx="1"/>
+      <rect x="948" y="102" width="10" height="6" rx="1"/>
+      <rect x="970" y="102" width="10" height="6" rx="1"/>
+    </g>
+    <!-- Bottom UV-C LED PCB Bar -->
+    <rect x="874" y="240" width="112" height="10" rx="2" fill="#E2E8F0"/>
+    <g fill="#A855F7">
+      <rect x="882" y="234" width="10" height="6" rx="1"/>
+      <rect x="904" y="234" width="10" height="6" rx="1"/>
+      <rect x="926" y="234" width="10" height="6" rx="1"/>
+      <rect x="948" y="234" width="10" height="6" rx="1"/>
+      <rect x="970" y="234" width="10" height="6" rx="1"/>
+    </g>
+    <text x="930" y="76" fill="#E9D5FF" font-size="11" font-weight="600" text-anchor="middle">275nm UV-C LED 阵列</text>
+    <text x="930" y="274" fill="#E9D5FF" font-size="10.5" text-anchor="middle">ePTFE 90% 镜面反射腔</text>
+    <text x="930" y="290" fill="#C084FC" font-size="10" text-anchor="middle">辐照剂量 ~10 mJ/cm² (99.9%杀菌)</text>
+
+    <!-- Hall Interlock Sensor & Exit IR Sensor (IR-2) -->
+    <rect x="1008" y="138" width="10" height="12" rx="2" fill="#EF4444"/>
+    <rect x="1008" y="192" width="10" height="12" rx="2" fill="#EF4444"/>
+    <line x1="1013" y1="150" x2="1013" y2="192" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="1018" y="128" fill="#FCA5A5" font-size="10" text-anchor="middle">IR-2停机</text>
+
+    <!-- Hall Safety Interlock at Clamshell Seam -->
+    <rect x="1028" y="150" width="12" height="12" rx="2" fill="#22C55E"/>
+    <text x="1084" y="118" fill="#86EFAC" font-size="10" text-anchor="middle">霍尔开盖保护</text>
+    <line x1="1064" y1="122" x2="1036" y2="150" stroke="#86EFAC" stroke-width="1.2"/>
+  </g>
+
+  <!-- Bottom Control Flow Bar -->
+  <g transform="translate(80, 868)">
+    <rect x="0" y="0" width="1280" height="52" rx="10" fill="#0F172A" stroke="#334155"/>
+    <text x="24" y="31" fill="#38BDF8" font-size="13" font-weight="700">ESP32-S3 闭环控制流：</text>
+    <text x="185" y="31" fill="#E2E8F0" font-size="12.5">① IR-1 感应垫头 → 自动吸合进垫   ➜   ② 蠕动泵脉冲微雾 + 2.8x 逆向擦除油汗   ➜   ③ 遮光后点亮 UV-C   ➜   ④ 垫尾过 IR-1 提前停液防湿尾   ➜   ⑤ 过 IR-2 延时 2s 停机</text>
+  </g>
+</svg>
