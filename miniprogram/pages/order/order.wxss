@@ -1,0 +1,12 @@
+.hero { display: flex; flex-direction: column; align-items: center; padding: 56rpx 0 24rpx; }
+.ring { width: 360rpx; height: 360rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.ring-inner { width: 320rpx; height: 320rpx; border-radius: 50%; background: #f4f5f7; display: flex; align-items: center; justify-content: center; }
+.pct { font-size: 96rpx; font-weight: 300; }
+.pct text { font-size: 32rpx; color: #8a8f99; }
+.pct.ok { color: #14b8a6; font-weight: 600; }
+.pct.gray { color: #c4c7cc; }
+.st { font-size: 40rpx; font-weight: 700; margin: 28rpx 0 8rpx; }
+.row { display: flex; justify-content: space-between; padding: 14rpx 0; font-size: 28rpx; }
+.v { max-width: 70%; text-align: right; word-break: break-all; }
+.actions { margin: 48rpx 32rpx; }
+.center { text-align: center; margin-top: 40rpx; }

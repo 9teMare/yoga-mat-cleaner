@@ -3,8 +3,9 @@
 import { useCallback, useRef, useState } from "react";
 import DevicePage from "@/components/DevicePage";
 import HomePage from "@/components/HomePage";
-import { EventsPage, HistoryPage, InfoPage } from "@/components/SubPages";
+import { EventsPage, HistoryPage, InfoPage, OrdersPage } from "@/components/SubPages";
 import { NavBar, Toast } from "@/components/ui";
+import VoiceAssistant from "@/components/VoiceAssistant";
 import { useDevices, useStackRouter } from "@/lib/hooks";
 
 export default function App() {
@@ -21,7 +22,7 @@ export default function App() {
 
   let page: React.ReactNode;
   if (route.name === "home") {
-    page = <HomePage devices={devices} order={order} loaded={loaded} loadError={loadError} wsOk={wsOk} onOpen={(id) => push({ name: "device", id })} />;
+    page = <HomePage devices={devices} order={order} loaded={loaded} loadError={loadError} wsOk={wsOk} tick={tick} onOpen={(id) => push({ name: "device", id })} />;
   } else {
     const device = devices[route.id];
     if (!device) {
@@ -35,6 +36,8 @@ export default function App() {
       page = <DevicePage device={device} onBack={back} onOpen={(p) => push({ name: p, id: route.id })} toast={toast} />;
     } else if (route.name === "history") {
       page = <HistoryPage id={route.id} tick={tick} onBack={back} />;
+    } else if (route.name === "orders") {
+      page = <OrdersPage id={route.id} tick={tick} onBack={back} />;
     } else if (route.name === "events") {
       page = <EventsPage id={route.id} tick={tick} onBack={back} />;
     } else {
@@ -47,6 +50,11 @@ export default function App() {
       <div key={`${depth}-${route.name}`} className={depth > 1 ? "slide-in" : "fade-in"}>
         {page}
       </div>
+      <VoiceAssistant
+        visible={route.name === "home" || route.name === "device"}
+        deviceId={route.name === "home" ? undefined : route.id}
+        toast={toast}
+      />
       <Toast text={toastText} />
     </main>
   );

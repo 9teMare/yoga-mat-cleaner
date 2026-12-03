@@ -34,6 +34,7 @@ class DeviceService:
         self.db = db
         self.bc = broadcaster
         self.settings = settings
+        self.state_listeners: list = []  # async callables (device_id, StateMessage), e.g. order tracking
         for device_id in settings.device_id_list:
             db.ensure_device(device_id)
 
@@ -82,6 +83,11 @@ class DeviceService:
         self._track_session(msg)
         snap = self.snapshot(msg.device_id)
         await self.bc.broadcast("state", msg.device_id, snap["state"] if snap else data)
+        for listener in self.state_listeners:
+            try:
+                await listener(msg.device_id, msg)
+            except Exception:
+                log.exception("state listener failed")
 
     def _track_session(self, msg: StateMessage) -> None:
         """Derive cleaning history from state transitions (idempotent, safe with retained messages)."""

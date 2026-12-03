@@ -18,6 +18,11 @@ class Mode(str, Enum):
     DEEP_CLEAN = "DEEP_CLEAN"
 
 
+# Nominal cleaning time per mode (seconds). Shown to users as the estimate; the device's actual run time
+# varies around it. Prices/labels for the user flow and the voice assistant read from here.
+MODE_SECONDS: dict[str, int] = {"QUICK": 10, "STANDARD": 20, "DEEP_CLEAN": 30}
+
+
 class Action(str, Enum):
     START = "START"
     STOP = "STOP"

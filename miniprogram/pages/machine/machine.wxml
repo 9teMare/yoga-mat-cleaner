@@ -1,0 +1,49 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="center muted">加载中…</view>
+  <view wx:elif="{{error}}" class="center">
+    <view class="muted">{{error}}</view>
+    <button size="mini" bindtap="refresh" style="margin-top:24rpx">重试</button>
+  </view>
+  <block wx:else>
+    <view class="hero">
+      <view class="art">🧘</view>
+      <view class="name">瑜伽垫清洁机</view>
+      <view class="sub">编号 {{deviceId}}</view>
+      <view class="status-row">
+        <text class="tag {{m.available ? '' : (m.online ? 'gray' : 'red')}}">{{statusText}}</text>
+        <text wx:if="{{!m.available && m.status === 'RUNNING'}}" class="muted" style="margin-left:12rpx">剩余约 {{remainText}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{m.my_order && m.my_order.status !== 'CREATED'}}" class="card banner" bindtap="goMyOrder">
+      你有一笔进行中的订单，点击查看进度 ›
+    </view>
+
+    <view class="card">
+      <view class="title">选择清洁模式</view>
+      <view class="modes">
+        <view wx:for="{{modes}}" wx:key="mode" class="mode {{selected === item.mode ? 'on' : ''}}" data-mode="{{item.mode}}" bindtap="choose">
+          <view class="mode-label">{{item.label}}</view>
+          <view class="mode-min">约 {{item.seconds}} 秒</view>
+          <view class="mode-price">{{item.price}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card tips">
+      <view>1. 将瑜伽垫平整放入进口，确认舱门关闭</view>
+      <view>2. 支付成功后机器自动开始清洁</view>
+      <view>3. 如遇紧急情况请按机身红色急停按钮</view>
+    </view>
+
+    <view class="link muted" bindtap="goOrders">我的订单 ›</view>
+    <view style="height:200rpx"></view>
+
+    <view class="bar">
+      <view class="bar-price"><text class="muted">合计 </text><text class="price">{{priceText}}</text></view>
+      <button class="btn-primary bar-btn" disabled="{{!m.available || paying}}" loading="{{paying}}" bindtap="pay">
+        {{m.available ? '支付并开始' : m.reason}}
+      </button>
+    </view>
+  </block>
+</view>

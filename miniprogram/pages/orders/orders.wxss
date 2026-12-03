@@ -1,0 +1,4 @@
+.empty { text-align: center; padding: 200rpx 0; }
+.top, .bottom { display: flex; justify-content: space-between; align-items: center; }
+.mode { font-size: 30rpx; font-weight: 600; }
+.bottom { margin-top: 12rpx; }

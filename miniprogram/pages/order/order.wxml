@@ -1,0 +1,27 @@
+<view wx:if="{{o}}">
+  <view class="hero">
+    <view class="ring" style="background: conic-gradient(#14b8a6 {{progress * 3.6}}deg, #e9ecef 0deg);">
+      <view class="ring-inner">
+        <view wx:if="{{!done}}" class="pct">{{progress}}<text>%</text></view>
+        <view wx:elif="{{ok}}" class="pct ok">✓</view>
+        <view wx:else class="pct gray">!</view>
+      </view>
+    </view>
+    <view class="st">{{statusText}}</view>
+    <view class="muted" wx:if="{{o.status === 'RUNNING'}}">剩余约 {{remain}}</view>
+    <view class="muted" wx:else>{{o.message || ''}}</view>
+  </view>
+
+  <view class="card">
+    <view class="row"><text class="muted">订单号</text><text class="v">{{o.id}}</text></view>
+    <view class="row"><text class="muted">机器</text><text class="v">{{o.device_id}}</text></view>
+    <view class="row"><text class="muted">模式</text><text class="v">{{modeText}}</text></view>
+    <view class="row"><text class="muted">金额</text><text class="v">{{amount}}（模拟支付）</text></view>
+    <view class="row" wx:if="{{paidAt}}"><text class="muted">支付时间</text><text class="v">{{paidAt}}</text></view>
+  </view>
+
+  <view class="actions" wx:if="{{done}}">
+    <button class="btn-primary" bindtap="again">{{ok ? '完成' : '返回'}}</button>
+  </view>
+  <view class="muted center" wx:else>清洁过程中请勿打开舱门</view>
+</view>

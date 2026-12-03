@@ -1,0 +1,5 @@
+<view wx:if="{{list && list.length === 0}}" class="muted empty">还没有订单</view>
+<view class="card item" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
+  <view class="top"><text class="mode">{{item.modeText}}清洁 · {{item.device_id}}</text><text class="tag {{item.status === 'COMPLETED' ? '' : 'gray'}}">{{item.statusText}}</text></view>
+  <view class="bottom muted"><text>{{item.t}}</text><text>{{item.amount}}</text></view>
+</view>

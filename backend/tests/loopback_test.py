@@ -70,7 +70,7 @@ class AsgiClient:
     def __init__(self, loop):
         self.loop = loop
 
-    async def _call(self, method, path, body):
+    async def _call(self, method, path, body, form=None, headers=None):
         path, _, qs = path.partition("?")
         scope = {
             "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method, "scheme": "http",
@@ -78,8 +78,15 @@ class AsgiClient:
             "headers": [(b"host", b"test"), (b"content-type", b"application/json")],
             "client": ("127.0.0.1", 1), "server": ("test", 80),
         }
+        if headers:
+            scope["headers"] = scope["headers"] + [(k.lower().encode(), v.encode()) for k, v in headers.items()]
         sent, done = [False], asyncio.Event()
         data = json.dumps(body).encode() if body is not None else b""
+        if form is not None:
+            from urllib.parse import urlencode
+            data = urlencode(form).encode()
+            scope["headers"] = [(b"host", b"test"), (b"content-type", b"application/x-www-form-urlencoded")] + [
+                (k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
 
         async def receive():
             if not sent[0]:
@@ -100,14 +107,17 @@ class AsgiClient:
         done.set()
         return Resp(out["status"], out["body"].decode())
 
-    def _run(self, method, path, body=None):
-        return asyncio.run_coroutine_threadsafe(self._call(method, path, body), self.loop).result(15)
+    def _run(self, method, path, body=None, form=None, headers=None):
+        return asyncio.run_coroutine_threadsafe(self._call(method, path, body, form, headers), self.loop).result(15)
 
-    def get(self, path):
-        return self._run("GET", path)
+    def post_form(self, path, form):
+        return self._run("POST", path, form=form)
 
-    def post(self, path, json=None):
-        return self._run("POST", path, json)
+    def get(self, path, headers=None):
+        return self._run("GET", path, headers=headers)
+
+    def post(self, path, json=None, headers=None):
+        return self._run("POST", path, json, headers=headers)
 
 
 class FakeWS:
@@ -227,6 +237,241 @@ def main_test():
         # invalid payload / device_id mismatch are dropped, not crash
         BACKEND_DISPATCH("yoga-cleaner/yoga-001/state", b"{not json", False)
         BACKEND_DISPATCH("yoga-cleaner/yoga-001/state", json.dumps({"device_id": "evil", "timestamp": 1, "status": "IDLE"}).encode(), False)
+
+        # ---------------- MCP tools + voice agent (fake MiMo) ----------------
+        from mcp.client import Client as McpClient
+        from app.mcp_server import mcp_server
+        from app.voice.agent import VoiceAgent
+
+        DEVICE.on_message = real
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.IDLE
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get("/api/devices/yoga-001/state").json()["state"]["status"] == "IDLE")
+
+        async def mcp_checks():
+            async with McpClient(mcp_server) as m:
+                names = {t.name for t in (await m.list_tools()).tools}
+                assert {"list_devices", "get_device_status", "start_cleaning", "stop_cleaning", "get_cleaning_history"} <= names, names
+                st = json.loads((await m.call_tool("get_device_status", {})).content[0].text)
+                assert st["status"] == "IDLE" and st["online"], st
+                r = await m.call_tool("start_cleaning", {"mode": "DEEP_CLEAN"})
+                res = json.loads(r.content[0].text)
+                assert res["ok"] and res["result"] == "ACCEPTED", res
+                bad = await m.call_tool("start_cleaning", {"mode": "NOPE"})
+                assert bad.is_error
+                hist = (await m.call_tool("get_cleaning_history", {"limit": 3})).content
+                assert hist and "mode" in json.loads(hist[0].text), hist
+
+        asyncio.run_coroutine_threadsafe(mcp_checks(), c.loop).result(20)
+        assert wait_for(lambda: c.get("/api/devices/yoga-001/state").json()["state"]["mode"] == "DEEP_CLEAN")
+
+        class FakeMimo:
+            """Streams like MiMo: control -> tool call, then a 2nd round phrasing the tool result; status -> text."""
+            enabled = True
+            def __init__(self):
+                self.calls = []
+            async def chat_stream(self, messages, tools=None):
+                self.calls.append(messages)
+                assert tools and any(t["function"]["name"] == "stop_cleaning" for t in tools)
+                system = messages[0]["content"]
+                assert system.startswith("你是") and "现在时间" not in system and '"device_id"' not in system  # static => cacheable
+                if messages[-1]["role"] == "tool":
+                    res = json.loads(messages[-1]["content"])
+                    text = "好的，已经停下来了。" if res["ok"] else "没停成功。"
+                    for t in [text[:3], text[3:]]:
+                        yield {"type": "delta", "text": t}
+                    yield {"type": "message", "message": {"role": "assistant", "content": text}}
+                    return
+                user = messages[-1]["content"]
+                assert user.startswith("【实时信息】") and '"device_id": "yoga-001"' in user, user
+                if "停" in user.split("【用户说】")[1]:
+                    yield {"type": "message", "message": {"role": "assistant", "content": None, "tool_calls": [
+                        {"id": "call_1", "type": "function", "function": {"name": "stop_cleaning", "arguments": "{}"}}]}}
+                else:
+                    for t in ["现在", "是深度清洁，", "进度很快。"]:
+                        yield {"type": "delta", "text": t}
+                    yield {"type": "message", "message": {"role": "assistant", "content": "现在是深度清洁，进度很快。"}}
+
+        fake = FakeMimo()
+        out = asyncio.run_coroutine_threadsafe(VoiceAgent(fake).run("帮我停下来", [{"role": "user", "content": "你好"}]), c.loop).result(20)
+        assert out["reply"] == "好的，已经停下来了。", out          # phrased by the LLM's 2nd round
+        assert len(fake.calls) == 2, len(fake.calls)
+        assert fake.calls[1][-2]["tool_calls"][0]["id"] == "call_1" and fake.calls[1][-1]["role"] == "tool"
+        assert out["actions"][0]["tool"] == "stop_cleaning" and out["actions"][0]["result"]["ok"], out
+        assert wait_for(lambda: c.get("/api/devices/yoga-001/state").json()["state"]["status"] == "STOPPED")
+        out2 = asyncio.run_coroutine_threadsafe(VoiceAgent(fake).run("现在怎么样"), c.loop).result(20)
+        assert out2 == {"reply": "现在是深度清洁，进度很快。", "actions": []}, out2
+        assert c.get("/api/voice/status").json()["enabled"] is False  # no key configured in tests
+
+        # ---------------- streaming voice endpoint + streaming TTS parsing ----------------
+        import base64 as _b64
+        import httpx
+        from app.voice.mimo import MimoClient
+
+        sse = (
+            'data: {"choices":[{"delta":{"role":"assistant"}}]}\n\n'
+            f'data: {{"choices":[{{"delta":{{"audio":{{"data":"{_b64.b64encode(b"\x01\x00\x02\x00").decode()}"}}}}}}]}}\n\n'
+            f'data: {{"choices":[{{"delta":{{"audio":{{"data":"{_b64.b64encode(b"\x03\x00").decode()}"}}}}}}]}}\n\n'
+            "data: [DONE]\n\n"
+        )
+        seen_body = {}
+
+        def handler(req):
+            seen_body.update(json.loads(req.content))
+            return httpx.Response(200, text=sse, headers={"content-type": "text/event-stream"})
+
+        mc = MimoClient(main.settings.model_copy(update={"mimo_api_key": "tp-test"}))
+        mc._http = httpx.AsyncClient(transport=httpx.MockTransport(handler), base_url="https://x/v1")
+
+        async def collect():
+            return [c async for c in mc.synthesize_stream("你好")]
+
+        chunks = asyncio.run_coroutine_threadsafe(collect(), c.loop).result(10)
+        assert chunks == [b"\x01\x00\x02\x00", b"\x03\x00"], chunks
+        assert seen_body["stream"] is True and seen_body["audio"]["format"] == "pcm16"
+        assert seen_body["messages"][1] == {"role": "assistant", "content": "你好"}
+
+        # streamed chat: content deltas + a tool call split across chunks must be reassembled
+        chat_sse = "".join("data: " + json.dumps(o, ensure_ascii=False) + "\n\n" for o in [
+            {"choices": [{"delta": {"role": "assistant", "content": ""}}]},
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "call_9", "type": "function", "function": {"name": "start_", "arguments": ""}}]}}]},
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"name": "cleaning", "arguments": "{\"mode\": "}}]}}]},
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": "\"QUICK\"}"}}]}}]},
+        ]) + "data: [DONE]\n\n"
+        mc._http = httpx.AsyncClient(transport=httpx.MockTransport(lambda req: httpx.Response(200, text=chat_sse)), base_url="https://x/v1")
+
+        async def collect_chat():
+            return [e async for e in mc.chat_stream([{"role": "user", "content": "快速清洁"}], [])]
+
+        evs = asyncio.run_coroutine_threadsafe(collect_chat(), c.loop).result(10)
+        assert [e["type"] for e in evs] == ["message"], evs
+        tc = evs[0]["message"]["tool_calls"][0]
+        assert tc["id"] == "call_9" and tc["function"] == {"name": "start_cleaning", "arguments": '{"mode": "QUICK"}'}, tc
+
+        class FakeMimoFull:
+            enabled = True
+            def __init__(self):
+                self.system = None
+                self.user = None
+                self.tts_inputs = []
+            async def chat_stream(self, messages, tools=None):
+                self.system, self.user = messages[0]["content"], messages[-1]["content"]
+                for t in ["清洁机现在是待机状态，", "随时可以开始。"]:
+                    yield {"type": "delta", "text": t}
+                yield {"type": "message", "message": {"role": "assistant", "content": "清洁机现在是待机状态，随时可以开始。"}}
+            async def synthesize_stream(self, text):
+                self.tts_inputs.append(text)
+                yield b"\x00\x00" * 10
+                yield b"\x00\x00" * 5
+
+        fm = FakeMimoFull()
+        main.app.state.mimo, main.app.state.voice_agent = fm, VoiceAgent(fm)
+        r = c.post_form("/api/voice/stream", {"text": "现在什么状态", "device_id": "yoga-001"})
+        assert r.status_code == 200, r.text
+        events = [json.loads(line) for line in r.text.splitlines() if line.strip()]
+        types = [e["type"] for e in events]
+        assert types[0] == "transcript" and types[-2:] == ["reply", "done"], types
+        assert types.count("reply_delta") == 2 and types.count("audio") == 4, types
+        # first sentence is already being synthesized before the LLM finished
+        assert types.index("audio") < types.index("reply"), types
+        assert fm.tts_inputs == ["清洁机现在是待机状态，", "随时可以开始。"], fm.tts_inputs
+        reply_ev = next(e for e in events if e["type"] == "reply")
+        assert reply_ev["text"] == "清洁机现在是待机状态，随时可以开始。" and reply_ev["actions"] == []
+        assert "【实时信息】" in fm.user and '"device_id": "yoga-001"' in fm.user and "现在时间" not in fm.system and '"device_id"' not in fm.system
+        assert {"llm_first_ms", "tts_first_ms", "total_ms"} <= set(events[-1]["timings"]), events[-1]
+
+        # ---------------- end-user flow: login -> reserve -> pay (mock) -> start -> complete ----------------
+        assert c.get("/api/u/config").json() == {"wechat_login": False, "mock_login": True, "payment_mode": "mock"}
+        assert c.post("/api/u/login/wechat", {"code": "x"}).status_code == 400  # WeChat not configured in tests
+        t1 = c.post("/api/u/login/mock", {"client_id": "phone-aaaaaaaa"}).json()["token"]
+        t2 = c.post("/api/u/login/mock", {"client_id": "phone-bbbbbbbb"}).json()["token"]
+        H1, H2 = {"Authorization": f"Bearer {t1}"}, {"Authorization": f"Bearer {t2}"}
+        assert c.get("/api/u/me", headers=H1).json()["provider"] == "mock"
+        assert c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}).status_code == 401
+        assert c.get("/api/u/me", headers={"Authorization": "Bearer forged.sig"}).status_code == 401
+
+        m = c.get("/api/u/machines/yoga-001", headers=H1).json()
+        assert m["available"] and [x["price_cents"] for x in m["modes"]] == [300, 500, 800], m
+        o = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=H1).json()
+        assert o["status"] == "CREATED" and o["amount_cents"] == 300, o
+        r = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "STANDARD"}, headers=H2)
+        assert r.status_code == 409 and "他人" in r.json()["detail"], r.text      # machine reserved by user 1
+        o_again = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "DEEP_CLEAN"}, headers=H1).json()
+        assert o_again["id"] == o["id"] and o_again["amount_cents"] == 800        # same reservation, new mode
+        assert c.get(f"/api/u/orders/{o['id']}", headers=H2).status_code == 404   # not your order
+        assert c.post(f"/api/u/orders/{o['id']}/mock-pay", headers=H2).status_code == 404
+
+        paid = c.post(f"/api/u/orders/{o['id']}/mock-pay", headers=H1).json()
+        assert paid["status"] == "RUNNING", paid
+        assert wait_for(lambda: c.get("/api/devices/yoga-001/state").json()["state"]["status"] == "PREPARING")
+        assert c.get("/api/devices/yoga-001/state").json()["state"]["mode"] == "DEEP_CLEAN"
+        assert not c.get("/api/u/machines/yoga-001", headers=H2).json()["available"]
+        assert c.post(f"/api/u/orders/{o['id']}/cancel", headers=H1).status_code == 409
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.COMPLETED
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get(f"/api/u/orders/{o['id']}", headers=H1).json()["status"] == "COMPLETED")
+        assert c.post(f"/api/u/orders/{o['id']}/mock-pay", headers=H1).json()["status"] == "COMPLETED"  # idempotent
+        summ = c.get(f"/api/u/orders/{o['id']}", headers=H1).json()["summary"]
+        assert summ["my_completed"] == 1 and summ["venue_rank_today"] == 1 and summ["venue_name"] == "科创瑜伽馆", summ
+        assert summ["duration_seconds"] >= 0 and summ["claim"] is None, summ   # no efficacy claim unless configured
+        assert c.get("/api/u/orders", headers=H1).json()[0]["id"] == o["id"]
+
+        # ---- rating + venues / cleanliness score
+        assert c.post(f"/api/u/orders/{o['id']}/rating", {"stars": 6}, headers=H1).status_code == 422
+        assert c.post(f"/api/u/orders/{o['id']}/rating", {"stars": 5}, headers=H2).status_code == 404
+        rated = c.post(f"/api/u/orders/{o['id']}/rating", {"stars": 5, "comment": "很干净"}, headers=H1).json()
+        assert rated["rating"] == 5 and rated["rating_comment"] == "很干净", rated
+
+        near = c.get("/api/u/venues?lat=22.5405&lng=113.9534").json()
+        assert near["located"] and near["venues"][0]["id"] == "v-home", near["venues"][0]
+        dists = [v["distance_km"] for v in near["venues"]]
+        assert dists == sorted(dists) and dists[0] < 0.01, dists
+        home = near["venues"][0]
+        assert home["demo"] is False and home["machines"] == 1 and home["rating_avg"] == 5.0 and home["completed_7d"] >= 1, home
+        assert home["score"] is not None and 0 <= home["score"] <= 100 and home["stars"] == round(home["score"] / 20, 1), home
+        assert all(v["demo"] for v in near["venues"][1:])
+        demo_scores = {v["id"]: v["score"] for v in near["venues"][1:]}
+        assert all(isinstance(x, int) and 0 <= x <= 100 for x in demo_scores.values()), demo_scores
+        again = {v["id"]: v["score"] for v in c.get("/api/u/venues?lat=22.5405&lng=113.9534").json()["venues"][1:]}
+        assert again == demo_scores, "demo scores must be stable between refreshes"
+        assert c.get("/api/u/venues").json()["located"] is False          # no location -> default centre
+        assert c.get("/api/u/venues?lat=999&lng=1").status_code == 422
+        det = c.get("/api/u/venues/v-home").json()
+        assert [b["key"] for b in det["score_breakdown"]] == ["frequency", "completion", "availability", "rating"]
+        assert det["devices"][0]["device_id"] == "yoga-001", det
+        assert "devices" not in c.get("/api/u/venues/v-demo-1").json()   # demo venues have no orderable machines
+        assert c.get("/api/u/venues/nope").status_code == 404
+        mv = c.get("/api/u/machines/yoga-001").json()["venue"]
+        assert mv["id"] == "v-home" and mv["name"] == "科创瑜伽馆" and mv["stars"] == home["stars"] and mv["venue_count"] == 6, mv
+
+        # unpaid reservation expires and frees the machine
+        o2 = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=H2).json()
+        main.app.state.db.update_order(o2["id"], expires_at=time.time() - 1)
+        assert c.get("/api/u/machines/yoga-001", headers=H1).json()["available"]
+        assert c.get(f"/api/u/orders/{o2['id']}", headers=H2).json()["status"] == "EXPIRED"
+        assert c.post(f"/api/u/orders/{o2['id']}/mock-pay", headers=H2).status_code in (200, 409)
+
+        # device rejects START after payment -> refunded
+        DEVICE.water_level = 0
+        o3 = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=H1).json()
+        r3 = c.post(f"/api/u/orders/{o3['id']}/mock-pay", headers=H1).json()
+        assert r3["status"] == "REFUNDED" and "water" in r3["message"], r3
+        DEVICE.water_level = 100
+
+        # admin views
+        assert any(x["id"] == o["id"] for x in c.get("/api/orders").json())
+        st = c.get("/api/stats").json()
+        assert st["payment_mode"] == "mock" and set(st) == {"payment_mode", "today", "week", "total"}, st
+        tot = st["total"]
+        assert tot["revenue_cents"] == 800 and tot["paid_orders"] == 1 and tot["refunds"] >= 1, tot   # refunded order not counted
+        assert tot["completed"] >= 2 and tot["cleanings"] >= tot["completed"] and tot["cleaning_seconds"] >= 0, tot
+        assert st["today"]["revenue_cents"] == 800 and st["week"] == st["today"]
+        assert c.get("/api/stats?device_id=nope").json()["total"]["revenue_cents"] == 0
+        qr = c.get("/api/devices/yoga-001/qrcode.svg")
+        assert qr.status_code == 200 and "<svg" in qr.text
+        assert c.get("/api/devices/yoga-001/wxacode.png").status_code == 400      # WeChat not configured
 
         # LWT -> offline
         BACKEND_DISPATCH("yoga-cleaner/yoga-001/availability", json.dumps({"device_id": "yoga-001", "status": "OFFLINE", "timestamp": 0}).encode(), True)

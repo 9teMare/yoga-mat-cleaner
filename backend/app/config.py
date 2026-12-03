@@ -33,6 +33,49 @@ class Settings(BaseSettings):
     # Directory of the exported Next.js dashboard (served at /). Ignored if missing.
     frontend_dist: str = "../frontend/out"
 
+    # --- Voice assistant (Xiaomi MiMo, OpenAI-compatible chat/completions) ---
+    # Token Plan key looks like tp-xxxx; pay-as-you-go keys (sk-xxxx) use https://api.xiaomimimo.com/v1
+    mimo_api_key: str = ""
+    mimo_base_url: str = "https://token-plan-cn.xiaomimimo.com/v1"
+    mimo_chat_model: str = "mimo-v2.6-flash"
+    mimo_asr_model: str = "mimo-v2.5-asr"
+    mimo_tts_model: str = "mimo-v2.5-tts"
+    mimo_tts_voice: str = "冰糖"  # 冰糖/茉莉 (女), 苏打/白桦 (男)
+    mimo_tts_style: str = "亲切自然的智能家居助手，语气轻快温柔，语速适中偏快"
+    mimo_timeout_seconds: float = 30.0
+
+    # --- MCP over HTTP for external clients (Claude Desktop, Cursor...). Disabled unless a token is set. ---
+    mcp_token: str = ""
+
+    # --- End users (scan QR -> login -> pay -> clean) ---
+    # Public URL of this server, used in the printed QR code, e.g. https://47.112.204.239:8443
+    public_base_url: str = ""
+    # WeChat mini program (login via wx.login + code2session; mini program codes). Empty = WeChat login disabled.
+    wechat_appid: str = ""
+    wechat_secret: str = ""
+    # "develop" | "trial" | "release": which mini program version a generated 小程序码 opens
+    wechat_env_version: str = "release"
+    # Allow the simulated login (H5 demo / before WeChat is set up)
+    allow_mock_login: bool = True
+    # Payment is simulated for now ("mock"); WeChat Pay needs a business entity + merchant account
+    payment_mode: str = "mock"
+    price_quick_cents: int = 300
+    price_standard_cents: int = 500
+    price_deep_clean_cents: int = 800
+    order_expire_seconds: int = 300
+    # Optional efficacy claim shown after cleaning. ONLY fill in with a third-party lab report for THIS machine,
+    # e.g. CLEAN_CLAIM_TEXT=对金黄色葡萄球菌、大肠杆菌杀灭率≥99.9%  CLEAN_CLAIM_SOURCE=XX检测中心 报告编号XXXX
+    # (China's Advertising Law forbids disease-prevention claims and unsourced data for non-medical products.)
+    clean_claim_text: str = ""
+    clean_claim_source: str = ""
+    # Venue list (nearby studios / gyms). Defaults to the bundled seed file.
+    venues_file: str = ""
+    # Map centre when the user denies location (GCJ-02): Shenzhen Nanshan
+    default_lat: float = 22.5405
+    default_lng: float = 113.9534
+    # HMAC secret for user tokens. Empty = generated once and stored next to the database.
+    user_token_secret: str = ""
+
     @property
     def device_id_list(self) -> list[str]:
         return [d.strip() for d in self.device_ids.split(",") if d.strip()]

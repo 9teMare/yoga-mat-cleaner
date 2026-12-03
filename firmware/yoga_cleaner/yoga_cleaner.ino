@@ -41,17 +41,20 @@
 #define WATER_LOW_PERCENT 10  // 低于此值报 ERROR(2)
 
 // ============================ 清洁参数 (设备侧拥有) ============================
-const uint32_t PREPARE_MS = 5000;  // 预备阶段 (水泵预喷等)
+const uint32_t PREPARE_MS = 1500;  // 预备阶段 (水泵预喷等)
+// 标称时长（秒）= 用户看到的预估时间：快速 10 / 标准 20 / 深度 30
 uint32_t modeDurationSec(const char* m) {
-  if (!strcmp(m, "QUICK")) return 180;
-  if (!strcmp(m, "DEEP_CLEAN")) return 900;
-  return 420;  // STANDARD
+  if (!strcmp(m, "QUICK")) return 10;
+  if (!strcmp(m, "DEEP_CLEAN")) return 30;
+  return 20;  // STANDARD
 }
+// 每次实际清洁时长 = 标称值 + 0~2 秒随机：快速 10~12 秒、标准 20~22 秒、深度 30~32 秒（random() 使用硬件随机数）
+uint32_t actualRunMs = 20000;
 
 // ============================ 协议常量 ============================
 const uint32_t HEARTBEAT_MS = 30000;        // 空闲时 state 心跳
-const uint32_t RUN_STATE_MS = 5000;         // 运行中 state 进度上报
-const uint32_t TELEMETRY_RUN_MS = 5000;
+const uint32_t RUN_STATE_MS = 1000;         // 运行中 state 进度上报（每次清洁只有 10~30 秒，需每秒更新）
+const uint32_t TELEMETRY_RUN_MS = 2000;
 const uint32_t TELEMETRY_IDLE_MS = 10000;
 const uint32_t STALE_COMMAND_SEC = 30;      // 超过 30 秒的旧命令拒绝执行
 const int MQTT_KEEPALIVE_SEC = 30;
@@ -147,15 +150,16 @@ void publishAvailability(const char* s) {
 }
 
 void publishState() {
-  uint32_t total = modeDurationSec(mode);
-  uint32_t doneSec = currentElapsedMs() / 1000;
+  uint32_t nominal = modeDurationSec(mode);
+  uint32_t doneMs = currentElapsedMs();
   int progress = 0;
   uint32_t remaining = 0;
   if (status == COMPLETED) progress = 100;
   else if (status == RUNNING || status == PAUSED) {
-    progress = min<uint32_t>(99, doneSec * 100 / total);
-    remaining = total > doneSec ? total - doneSec : 0;
-  } else if (status == PREPARING) remaining = total;
+    float frac = min(1.0f, (float)doneMs / actualRunMs);
+    progress = min(99, (int)(frac * 100));
+    remaining = (uint32_t)(nominal * (1.0f - frac) + 0.5f);  // 预估从标称值开始，和实际结束同时到 0
+  } else if (status == PREPARING) remaining = nominal;
 
   JsonDocument d;
   d["protocol_version"] = PROTOCOL_VERSION;
@@ -253,6 +257,8 @@ const char* executeCommand(JsonDocument& cmd, char* msgOut, size_t msgLen) {
 #endif
     errorCode = 0;
     elapsedMs = 0;
+    actualRunMs = modeDurationSec(mode) * 1000UL + random(0, 2001);
+    Serial.printf("[run] %s nominal %lus actual %lums\n", mode, modeDurationSec(mode), actualRunMs);
     setStatus(PREPARING);
     publishEvent("CLEANING_STARTED", "");
     snprintf(msgOut, msgLen, "Command accepted");
@@ -351,7 +357,7 @@ void updateCleaning() {
     setStatus(RUNNING);
   } else if (status == RUNNING) {
     uint32_t done = elapsedMs + (millis() - phaseStartMs);
-    if (done >= modeDurationSec(mode) * 1000UL) {
+    if (done >= actualRunMs) {
       elapsedMs = done;
       setStatus(COMPLETED);
       publishEvent("CLEANING_COMPLETED", "");

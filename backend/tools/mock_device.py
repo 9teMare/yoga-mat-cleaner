@@ -25,11 +25,12 @@ import paho.mqtt.client as mqtt
 from paho.mqtt.enums import CallbackAPIVersion
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.models.schemas import ALLOWED_ACTIONS, Action, DeviceStatus, Mode  # noqa: E402
+from app.models.schemas import ALLOWED_ACTIONS, MODE_SECONDS, Action, DeviceStatus, Mode  # noqa: E402
 
 PROTOCOL_VERSION = "1.0"
-MODE_DURATION = {"QUICK": 180, "STANDARD": 420, "DEEP_CLEAN": 900}  # seconds, device-owned
-PREPARE_SECONDS = 5
+# Nominal 10 / 20 / 30 s (the estimate users see). Each run takes nominal + 0..2 s (QUICK 10-12 s, ...).
+EXTRA_SECONDS = (0.0, 2.0)
+PREPARE_SECONDS = 1.5
 STALE_COMMAND_SECONDS = 30
 HEARTBEAT_SECONDS = 30
 
@@ -44,6 +45,7 @@ class MockDevice:
         self.status = DeviceStatus.IDLE
         self.mode = Mode.STANDARD
         self.elapsed = 0.0  # seconds of cleaning done
+        self.actual = float(MODE_SECONDS[self.mode.value])  # this run's real duration (randomised at START)
         self.prepare_left = 0.0
         self.error_code = 0
         self.water_level = 100.0
@@ -67,9 +69,11 @@ class MockDevice:
 
     def publish_state(self):
         with self.lock:
-            total = MODE_DURATION[self.mode.value]
-            progress = 100 if self.status == DeviceStatus.COMPLETED else int(min(99, self.elapsed / total * 100)) if self.elapsed else 0
-            remaining = 0 if self.status in (DeviceStatus.COMPLETED, DeviceStatus.IDLE, DeviceStatus.STOPPED) else int(total - self.elapsed)
+            nominal = MODE_SECONDS[self.mode.value]
+            frac = min(1.0, self.elapsed / self.actual) if self.actual else 0.0
+            progress = 100 if self.status == DeviceStatus.COMPLETED else int(min(99, frac * 100))
+            # estimate starts at the nominal time and reaches 0 together with the (random) actual end
+            remaining = 0 if self.status in (DeviceStatus.COMPLETED, DeviceStatus.IDLE, DeviceStatus.STOPPED) else round(nominal * (1 - frac))
             self.pub("state", {
                 "protocol_version": PROTOCOL_VERSION, "device_id": self.id, "timestamp": int(time.time()),
                 "status": self.status.value, "mode": self.mode.value, "progress": progress,
@@ -147,6 +151,8 @@ class MockDevice:
             if self.water_level < 10:
                 return "REJECTED", "water level too low"
             self.status, self.elapsed, self.prepare_left, self.error_code = DeviceStatus.PREPARING, 0.0, PREPARE_SECONDS, 0
+            self.actual = MODE_SECONDS[self.mode.value] + random.uniform(*EXTRA_SECONDS)
+            print(f"[run] {self.mode.value}: nominal {MODE_SECONDS[self.mode.value]}s, actual {self.actual:.1f}s")
             self.publish_event("CLEANING_STARTED", mode=self.mode.value)
             return "ACCEPTED", "Command accepted"
         if action == Action.STOP:
@@ -173,7 +179,7 @@ class MockDevice:
         last_tick = time.time()
         try:
             while True:
-                time.sleep(0.5)
+                time.sleep(0.25)
                 now = time.time()
                 dt = (now - last_tick) * self.args.speed
                 last_tick = now
@@ -186,15 +192,15 @@ class MockDevice:
                     elif self.status == DeviceStatus.RUNNING:
                         self.elapsed += dt
                         self.water_level = max(0.0, self.water_level - 0.02 * dt)
-                        if self.elapsed >= MODE_DURATION[self.mode.value]:
+                        if self.elapsed >= self.actual:
                             self.status, changed = DeviceStatus.COMPLETED, True
                             self.publish_event("CLEANING_COMPLETED", mode=self.mode.value)
                     running = self.status in (DeviceStatus.PREPARING, DeviceStatus.RUNNING)
-                # progress while running every 5s, heartbeat every 30s otherwise
-                if changed or now - last_state >= (5 if running else HEARTBEAT_SECONDS):
+                # progress every 1 s while running (runs are only 10-30 s), heartbeat every 30 s otherwise
+                if changed or now - last_state >= (1 if running else HEARTBEAT_SECONDS):
                     self.publish_state()
                     last_state = now
-                if now - last_tel >= (5 if running else 10):
+                if now - last_tel >= (2 if running else 10):
                     self.publish_telemetry()
                     last_tel = now
         except KeyboardInterrupt:

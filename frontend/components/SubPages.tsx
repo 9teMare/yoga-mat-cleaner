@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type DeviceEvent, type DeviceSnapshot, type Session } from "@/lib/api";
-import { DEVICE_NAME, EVENT_LABEL, MODE_LABEL, RESULT_LABEL, fmtAgo, fmtClock, fmtDate } from "@/lib/labels";
+import { DEVICE_NAME, EVENT_LABEL, MODE_LABEL, RESULT_LABEL, fmtAgo, fmtClock, fmtDate, fmtSpan } from "@/lib/labels";
 import { Card, ListRow, NavBar } from "./ui";
 
 function groupByDate<T>(items: T[], ts: (x: T) => number) {
@@ -23,7 +23,7 @@ export function HistoryPage({ id, tick, onBack }: { id: string; tick: number; on
   }, [id, tick]);
 
   const done = items?.filter((s) => s.result === "COMPLETED").length ?? 0;
-  const minutes = Math.round((items ?? []).reduce((a, s) => a + ((s.ended_at ?? s.started_at) - s.started_at), 0) / 60);
+  const totalSec = Math.round((items ?? []).reduce((a, s) => a + ((s.ended_at ?? s.started_at) - s.started_at), 0));
 
   return (
     <div className="page">
@@ -38,8 +38,8 @@ export function HistoryPage({ id, tick, onBack }: { id: string; tick: number; on
           <span>完成次数</span>
         </div>
         <div>
-          <b>{minutes}</b>
-          <span>累计分钟</span>
+          <b>{totalSec < 600 ? totalSec : Math.round(totalSec / 60)}</b>
+          <span>{totalSec < 600 ? "累计秒数" : "累计分钟"}</span>
         </div>
       </div>
       {items && items.length === 0 && <div className="empty">还没有清洁记录</div>}
@@ -49,7 +49,7 @@ export function HistoryPage({ id, tick, onBack }: { id: string; tick: number; on
             <div className="group-title">{g.date}</div>
             <Card className="list">
               {g.items.map((s) => {
-                const dur = s.ended_at ? Math.max(1, Math.round((s.ended_at - s.started_at) / 60)) : null;
+                const dur = s.ended_at ? s.ended_at - s.started_at : null;
                 const tone = s.result === "COMPLETED" ? "ok" : s.result ? "warn" : "accent";
                 return (
                   <div className="record" key={s.id}>
@@ -61,7 +61,7 @@ export function HistoryPage({ id, tick, onBack }: { id: string; tick: number; on
                       </div>
                       <div className="record-sub">
                         {fmtClock(s.started_at)} - {s.ended_at ? fmtClock(s.ended_at) : "现在"}
-                        {dur ? ` · ${dur} 分钟` : ""}
+                        {dur != null ? ` · 用时 ${fmtSpan(dur)}` : ""}
                       </div>
                     </div>
                     <div className="record-right">{s.final_progress != null ? `${s.final_progress}%` : ""}</div>
@@ -110,6 +110,15 @@ export function EventsPage({ id, tick, onBack }: { id: string; tick: number; onB
   );
 }
 
+function WxaCode({ id }: { id: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <div className="qr-missing">未配置小程序 AppID/Secret</div>
+  ) : (
+    <img src={`/api/devices/${id}/wxacode.png`} alt="小程序码" onError={() => setFailed(true)} />
+  );
+}
+
 export function InfoPage({ device, wsOk, onBack }: { device: DeviceSnapshot; wsOk: boolean; onBack: () => void }) {
   const s = device.state;
   return (
@@ -130,6 +139,71 @@ export function InfoPage({ device, wsOk, onBack }: { device: DeviceSnapshot; wsO
         <ListRow title="协议版本" value="MQTT 1.0" />
         <ListRow title="实时连接" value={wsOk ? "正常" : "已断开"} />
       </Card>
+      <div className="group-title">机身二维码（打印贴在机器上）</div>
+      <Card>
+        <div className="qr-grid">
+          <a className="qr" href={`/api/devices/${device.device_id}/qrcode.svg`} target="_blank" rel="noreferrer">
+            <img src={`/api/devices/${device.device_id}/qrcode.svg`} alt="H5 二维码" />
+            H5 页面（任意相机/微信扫码）
+          </a>
+          <a className="qr" href={`/api/devices/${device.device_id}/wxacode.png`} target="_blank" rel="noreferrer">
+            <WxaCode id={device.device_id} />
+            微信小程序码
+          </a>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+const ORDER_LABEL: Record<string, string> = {
+  CREATED: "待支付", PAID: "已支付", RUNNING: "清洁中", COMPLETED: "已完成", STOPPED: "已停止", INTERRUPTED: "已中断",
+  START_FAILED: "启动失败", REFUNDED: "已退款", EXPIRED: "已超时", CANCELLED: "已取消",
+};
+
+export function OrdersPage({ id, tick, onBack }: { id: string; tick: number; onBack: () => void }) {
+  const [items, setItems] = useState<any[] | null>(null);
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_API_BASE ?? ""}/api/orders?device_id=${id}&limit=100`)
+      .then((r) => r.json())
+      .then(setItems)
+      .catch(() => setItems([]));
+  }, [id, tick]);
+  const paid = (items ?? []).filter((o) => o.paid_at && o.status !== "REFUNDED");
+  const revenue = paid.reduce((a, o) => a + o.amount_cents, 0);
+  return (
+    <div className="page">
+      <NavBar title="用户订单" onBack={onBack} />
+      <div className="stats">
+        <div><b>{items?.length ?? "-"}</b><span>订单数</span></div>
+        <div><b>{paid.length}</b><span>已支付</span></div>
+        <div><b>{(revenue / 100).toFixed(0)}</b><span>收入(元·模拟)</span></div>
+      </div>
+      {items && items.length === 0 && <div className="empty">还没有用户订单</div>}
+      {items &&
+        groupByDate(items, (o) => o.created_at).map((g) => (
+          <div key={g.date}>
+            <div className="group-title">{g.date}</div>
+            <Card className="list">
+              {g.items.map((o) => {
+                const tone = o.status === "COMPLETED" ? "ok" : ["RUNNING", "PAID", "CREATED"].includes(o.status) ? "accent" : "warn";
+                return (
+                  <div className="record" key={o.id}>
+                    <span className={`record-dot ${tone}`} />
+                    <div className="record-main">
+                      <div className="record-title">
+                        {MODE_LABEL[o.mode] ?? o.mode}
+                        <span className={`pill ${tone}`}>{ORDER_LABEL[o.status] ?? o.status}</span>
+                      </div>
+                      <div className="record-sub">{fmtClock(o.created_at)} · 用户 #{o.user.id}（{o.user.provider === "wechat" ? "微信" : "模拟"}）</div>
+                    </div>
+                    <div className="record-right">¥{(o.amount_cents / 100).toFixed(2)}</div>
+                  </div>
+                );
+              })}
+            </Card>
+          </div>
+        ))}
     </div>
   );
 }

@@ -12,6 +12,7 @@ export function useDevices() {
   const [wsOk, setWsOk] = useState(false);
   const [tick, setTick] = useState(0);
   const reloading = useRef(false);
+  const lastStatus = useRef<Record<string, string | undefined>>({});
 
   const reload = useCallback(async () => {
     if (reloading.current) return;
@@ -77,7 +78,13 @@ export function useDevices() {
           }
         });
         if (unknown) reload();
-        if (msg.type === "event" || (msg.type === "state" && ["PREPARING", "COMPLETED", "STOPPED", "ERROR", "IDLE"].includes(msg.data?.status))) {
+        // refresh history/stats only when something changed (devices may heartbeat the same state every 2 s)
+        let statusChanged = false;
+        if (msg.type === "state") {
+          statusChanged = lastStatus.current[msg.device_id] !== msg.data?.status;
+          lastStatus.current[msg.device_id] = msg.data?.status;
+        }
+        if (msg.type === "event" || msg.type === "order" || (statusChanged && ["PREPARING", "RUNNING", "COMPLETED", "STOPPED", "ERROR", "IDLE"].includes(msg.data?.status))) {
           setTick((t) => t + 1);
         }
       };
@@ -98,7 +105,8 @@ export type Route =
   | { name: "device"; id: string }
   | { name: "history"; id: string }
   | { name: "events"; id: string }
-  | { name: "info"; id: string };
+  | { name: "info"; id: string }
+  | { name: "orders"; id: string };
 
 /** Tiny stack router wired to the browser history, so the Android back gesture works. */
 export function useStackRouter() {

@@ -76,3 +76,18 @@ export const IconInfo = ({ size, className }: P) => (
 export const IconAlert = ({ size, className }: P) => (
   <svg {...base(size)} className={className}><path d="M12 4l9 16H3l9-16zM12 10v4M12 17h.01" /></svg>
 );
+export const IconMic = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" /></svg>
+);
+export const IconKeyboard = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M7 10h.01M10.5 10h.01M14 10h.01M17.5 10h.01M8 14h8" /></svg>
+);
+export const IconClose = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><path d="M6 6l12 12M18 6L6 18" /></svg>
+);
+export const IconSpeaker = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /></svg>
+);
+export const IconSend = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><path d="M4 12l16-8-6 16-2.5-6.5L4 12z" /></svg>
+);

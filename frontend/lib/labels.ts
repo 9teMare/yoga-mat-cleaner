@@ -13,9 +13,9 @@ export const STATUS_LABEL: Record<Status, string> = {
 };
 
 export const MODES: { key: Mode; label: string; desc: string }[] = [
-  { key: "QUICK", label: "快速", desc: "约 3 分钟" },
-  { key: "STANDARD", label: "标准", desc: "约 7 分钟" },
-  { key: "DEEP_CLEAN", label: "深度", desc: "约 15 分钟" },
+  { key: "QUICK", label: "快速", desc: "约 10 秒" },
+  { key: "STANDARD", label: "标准", desc: "约 20 秒" },
+  { key: "DEEP_CLEAN", label: "深度", desc: "约 30 秒" },
 ];
 export const MODE_LABEL: Record<string, string> = { QUICK: "快速模式", STANDARD: "标准模式", DEEP_CLEAN: "深度清洁" };
 
@@ -57,6 +57,14 @@ export const isActive = (s?: Status) => s === "PREPARING" || s === "RUNNING" || 
 export const fmtDuration = (sec: number) => {
   const s = Math.max(0, Math.round(sec));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/** short durations: "25 秒" / "3 分 05 秒" */
+export const fmtSpan = (sec: number) => {
+  const s = Math.max(0, Math.round(sec));
+  if (s < 60) return `${s} 秒`;
+  if (s < 3600) return `${Math.floor(s / 60)} 分 ${String(s % 60).padStart(2, "0")} 秒`;
+  return `${Math.floor(s / 3600)} 小时 ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")} 分`;
 };
 
 export const fmtClock = (ts: number | null | undefined) =>

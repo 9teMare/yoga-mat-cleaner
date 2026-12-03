@@ -88,3 +88,87 @@ export const api = {
   command: (id: string, action: Action, parameters: Record<string, unknown> = {}) =>
     req<CommandResult>(`/api/devices/${id}/commands`, { method: "POST", body: JSON.stringify({ action, parameters }) }),
 };
+
+// ---------------- voice assistant ----------------
+export interface VoiceAction {
+  tool: string;
+  args: Record<string, unknown>;
+  is_error: boolean;
+  result: any;
+}
+export interface VoiceReply {
+  transcript: string;
+  reply: string;
+  actions: VoiceAction[];
+  audio: { mime: string; data: string } | null;
+  tts_error?: string | null;
+  timings: Record<string, number>;
+}
+
+export const voiceApi = {
+  status: () => req<{ enabled: boolean; voice: string; chat_model: string }>("/api/voice/status"),
+  chat: async (input: { audio?: Blob; text?: string; history: { role: string; content: string }[]; deviceId?: string }): Promise<VoiceReply> => {
+    const fd = new FormData();
+    if (input.audio) fd.append("audio", input.audio, "speech.wav");
+    if (input.text) fd.append("text", input.text);
+    fd.append("history", JSON.stringify(input.history));
+    if (input.deviceId) fd.append("device_id", input.deviceId);
+    const r = await fetch(API_BASE + "/api/voice/chat", { method: "POST", body: fd });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${r.status}`);
+    return body as VoiceReply;
+  },
+};
+
+export type VoiceEvent =
+  | { type: "transcript"; text: string }
+  | { type: "reply_delta"; text: string }
+  | { type: "reply"; text: string; actions: VoiceAction[] }
+  | { type: "audio"; data: string }
+  | { type: "tts_error"; message: string }
+  | { type: "error"; stage: string; message: string }
+  | { type: "done"; timings: Record<string, number> };
+
+/** Streams /api/voice/stream (NDJSON): onEvent fires for each stage as soon as the server finishes it. */
+export async function voiceStream(
+  input: { audio?: Blob; text?: string; history: { role: string; content: string }[]; deviceId?: string },
+  onEvent: (e: VoiceEvent) => void,
+): Promise<void> {
+  const fd = new FormData();
+  if (input.audio) fd.append("audio", input.audio, "speech.wav");
+  if (input.text) fd.append("text", input.text);
+  fd.append("history", JSON.stringify(input.history));
+  if (input.deviceId) fd.append("device_id", input.deviceId);
+  const r = await fetch(API_BASE + "/api/voice/stream", { method: "POST", body: fd });
+  if (!r.ok || !r.body) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${r.status}`);
+  }
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i: number;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (line) onEvent(JSON.parse(line) as VoiceEvent);
+    }
+  }
+  if (buf.trim()) onEvent(JSON.parse(buf) as VoiceEvent);
+}
+
+export interface BizStats {
+  revenue_cents: number;
+  paid_orders: number;
+  refunds: number;
+  cleanings: number;
+  completed: number;
+  cleaning_seconds: number;
+}
+export const statsApi = {
+  get: () => req<{ payment_mode: string; today: BizStats; week: BizStats; total: BizStats }>("/api/stats"),
+};

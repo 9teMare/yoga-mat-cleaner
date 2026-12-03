@@ -1,7 +1,8 @@
 "use client";
 
-import type { DeviceSnapshot } from "@/lib/api";
-import { DEVICE_NAME, STATUS_LABEL, isActive } from "@/lib/labels";
+import { useEffect, useState } from "react";
+import { statsApi, type BizStats, type DeviceSnapshot } from "@/lib/api";
+import { DEVICE_NAME, STATUS_LABEL, fmtSpan, isActive } from "@/lib/labels";
 import DeviceArt from "./DeviceArt";
 
 function statusLine(d: DeviceSnapshot): { text: string; tone: string } {
@@ -13,12 +14,57 @@ function statusLine(d: DeviceSnapshot): { text: string; tone: string } {
   return { text: STATUS_LABEL[s.status], tone: "muted" };
 }
 
+const RANGES = [
+  { key: "today", label: "今日" },
+  { key: "week", label: "近 7 天" },
+  { key: "total", label: "累计" },
+] as const;
+
+function StatsCard({ tick }: { tick: number }) {
+  const [data, setData] = useState<{ payment_mode: string; today: BizStats; week: BizStats; total: BizStats } | null>(null);
+  const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("today");
+  useEffect(() => {
+    statsApi.get().then(setData).catch(() => {});
+  }, [tick]);
+  const s = data?.[range];
+  return (
+    <div className="card biz">
+      <div className="biz-head">
+        <span className="card-title" style={{ margin: 0 }}>经营统计</span>
+        <div className="seg small">
+          {RANGES.map((r) => (
+            <button key={r.key} className={range === r.key ? "on" : ""} onClick={() => setRange(r.key)}>
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="biz-main">
+        <div className="biz-revenue">
+          <span className="biz-label">收入{data?.payment_mode === "mock" && <em>模拟</em>}</span>
+          <b>¥{s ? (s.revenue_cents / 100).toFixed(2) : "--"}</b>
+        </div>
+        <div className="biz-time">
+          <span className="biz-label">清洁时长</span>
+          <b>{s ? fmtSpan(s.cleaning_seconds) : "--"}</b>
+        </div>
+      </div>
+      <div className="biz-grid">
+        <div><b>{s?.paid_orders ?? "-"}</b><span>付费订单</span></div>
+        <div><b>{s?.completed ?? "-"}</b><span>完成清洁</span></div>
+        <div><b>{s?.refunds ?? "-"}</b><span>退款</span></div>
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage({
   devices,
   order,
   loaded,
   loadError,
   wsOk,
+  tick,
   onOpen,
 }: {
   devices: Record<string, DeviceSnapshot>;
@@ -26,6 +72,7 @@ export default function HomePage({
   loaded: boolean;
   loadError: string | null;
   wsOk: boolean;
+  tick: number;
   onOpen: (id: string) => void;
 }) {
   const online = order.filter((id) => devices[id]?.online).length;
@@ -34,11 +81,13 @@ export default function HomePage({
   return (
     <div className="page home">
       <header className="home-header">
-        <div className="home-title">我的家</div>
+        <div className="home-title">我的瑜伽馆</div>
         <div className="home-sub">
           {order.length} 台设备 · {online} 台在线{running ? ` · ${running} 台工作中` : ""}
         </div>
       </header>
+
+      <StatsCard tick={tick} />
 
       {loadError && <div className="banner danger">无法连接服务器：{loadError}</div>}
       {!wsOk && loaded && !loadError && <div className="banner">实时连接已断开，正在重连…</div>}

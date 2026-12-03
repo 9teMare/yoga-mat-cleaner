@@ -1,8 +1,10 @@
 // Stylised illustration of the cleaner (original artwork). `active` animates the mat + water drops.
 
-export default function DeviceArt({ size = 160, active = false, dim = false }: { size?: number; active?: boolean; dim?: boolean }) {
+export default function DeviceArt({ size = 160, active = false, dim = false, tight = false }: { size?: number; active?: boolean; dim?: boolean; tight?: boolean }) {
+  // tight: crop the empty band above the machine (where the water drops animate) so the drawing is optically centred
+  const vb = tight && !active ? { y: 30, h: 115 } : { y: 0, h: 150 };
   return (
-    <svg width={size} height={size * 0.75} viewBox="0 0 200 150" className={`device-art ${active ? "active" : ""} ${dim ? "dim" : ""}`} aria-hidden>
+    <svg width={size} height={(size * vb.h) / 200} viewBox={`0 ${vb.y} 200 ${vb.h}`} className={`device-art ${active ? "active" : ""} ${dim ? "dim" : ""}`} aria-hidden>
       <defs>
         <linearGradient id="da-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" />

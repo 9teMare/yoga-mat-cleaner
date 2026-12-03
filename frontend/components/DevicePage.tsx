@@ -46,7 +46,7 @@ export default function DevicePage({
 }: {
   device: DeviceSnapshot;
   onBack: () => void;
-  onOpen: (page: "history" | "events" | "info") => void;
+  onOpen: (page: "history" | "events" | "info" | "orders") => void;
   toast: (text: string) => void;
 }) {
   const state = device.state;
@@ -134,7 +134,7 @@ export default function DevicePage({
               <div className="ring-label">{status === "PAUSED" ? "已暂停" : status === "PREPARING" ? "准备中" : "清洁进度"}</div>
             </div>
           ) : (
-            <DeviceArt size={150} active={false} dim={!online} />
+            <DeviceArt size={150} active={false} dim={!online} tight />
           )}
         </Ring>
       </section>
@@ -211,6 +211,7 @@ export default function DevicePage({
       <Card className="list">
         <ListRow icon={<IconClock />} title="清洁记录" onClick={() => onOpen("history")} />
         <ListRow icon={<IconList />} title="设备日志" onClick={() => onOpen("events")} />
+        <ListRow icon={<IconSparkle />} title="用户订单" onClick={() => onOpen("orders")} />
         <ListRow icon={<IconInfo />} title="设备信息" value={device.device_id} onClick={() => onOpen("info")} />
       </Card>
 
@@ -244,7 +245,7 @@ export default function DevicePage({
                 onOpen(p);
               }}
             >
-              {{ history: "清洁记录", events: "设备日志", info: "设备信息" }[p]}
+              {{ history: "清洁记录", events: "设备日志", info: "设备信息 / 二维码" }[p]}
             </button>
           ))}
           <button className="cancel" onClick={() => setMoreOpen(false)}>
