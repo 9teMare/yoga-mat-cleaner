@@ -9,9 +9,14 @@ import zlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "public" / "icons"
-TOP = (52, 205, 190)
-BOTTOM = (16, 160, 150)
 WHITE = (255, 255, 255)
+# one colour scheme per installable app, so they are easy to tell apart on a home screen
+THEMES = {
+    "cn": ((52, 205, 190), (16, 160, 150)),       # teal  - 中文客户端 (and the legacy icon-*.png)
+    "oversea": ((99, 102, 241), (67, 56, 202)),  # indigo - overseas client
+    "admin": ((55, 65, 81), (17, 24, 39)),       # slate  - admin
+}
+TOP, BOTTOM = THEMES["cn"]
 
 
 def lerp(a, b, t):
@@ -86,15 +91,17 @@ def write_png(path, size, raw):
 
 
 def main():
+    global TOP, BOTTOM
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, size, maskable in [
-        ("icon-192.png", 192, False),
-        ("icon-512.png", 512, False),
-        ("maskable-512.png", 512, True),
-        ("apple-touch-icon.png", 180, True),
-    ]:
-        write_png(OUT / name, size, render(size, maskable))
-        print("wrote", OUT / name)
+    sizes = [("icon-192.png", 192, False), ("icon-512.png", 512, False), ("maskable-512.png", 512, True), ("apple-touch-icon.png", 180, True)]
+    for theme, (top, bottom) in THEMES.items():
+        TOP, BOTTOM = top, bottom
+        for name, size, maskable in sizes:
+            raw = render(size, maskable)
+            write_png(OUT / f"{theme}-{name}", size, raw)
+            if theme == "cn":
+                write_png(OUT / name, size, raw)  # legacy names keep working
+        print("wrote", theme)
 
 
 if __name__ == "__main__":

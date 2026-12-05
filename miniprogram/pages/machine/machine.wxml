@@ -26,6 +26,7 @@
           <view class="mode-label">{{item.label}}</view>
           <view class="mode-min">约 {{item.seconds}} 秒</view>
           <view class="mode-price">{{item.price}}</view>
+          <view wx:if="{{item.was}}" class="mode-was">{{item.was}}</view>
         </view>
       </view>
     </view>

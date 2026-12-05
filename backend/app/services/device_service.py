@@ -35,6 +35,7 @@ class DeviceService:
         self.bc = broadcaster
         self.settings = settings
         self.state_listeners: list = []  # async callables (device_id, StateMessage), e.g. order tracking
+        self.event_listeners: list = []  # async callables (device_id, EventMessage), e.g. NFC mat detection
         for device_id in settings.device_id_list:
             db.ensure_device(device_id)
 
@@ -113,6 +114,11 @@ class DeviceService:
         await self._touch(msg.device_id, retained)
         self.db.insert_event(msg.device_id, msg.event, msg.message, msg.data, msg.timestamp)
         await self.bc.broadcast("event", msg.device_id, msg.model_dump(mode="json"))
+        for listener in self.event_listeners:
+            try:
+                await listener(msg.device_id, msg)
+            except Exception:
+                log.exception("event listener failed")
 
     async def handle_availability(self, msg: AvailabilityMessage, retained: bool) -> None:
         self.db.ensure_device(msg.device_id)

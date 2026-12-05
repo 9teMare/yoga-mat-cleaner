@@ -150,6 +150,7 @@ button:disabled { cursor: default; }
   padding: 14px 4px 12px; border-radius: 16px; background: var(--ctrl);
   border: 1.5px solid transparent; transition: all 0.2s;
 }
+.mode:active:not(:disabled) { transform: scale(0.96); }
 .mode.selected { background: var(--accent-soft); border-color: var(--accent); }
 .mode.selected .mode-icon, .mode.selected .mode-label { color: var(--accent); }
 .mode:disabled { opacity: 0.4; }
@@ -460,3 +461,139 @@ button:disabled { cursor: default; }
 .done-tip, .done-claim { font-size: 12px; color: var(--sub); text-align: center; line-height: 1.6; padding-top: 10px; border-top: 1px dashed var(--line); }
 .done-tip span, .done-claim span { display: block; font-size: 11px; opacity: 0.8; }
 .done-claim { color: var(--text); }
+
+/* ---------- membership / regional checkout ---------- */
+.u-member {
+  display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 10px 14px; border-radius: 14px;
+  background: linear-gradient(90deg, rgba(255, 180, 0, 0.16), rgba(255, 180, 0, 0.05)); color: #b26a00; font-size: 14px; font-weight: 600; text-align: left;
+}
+.u-member.on { background: var(--accent-soft); color: var(--accent); }
+.u-member-tag { font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.06); color: var(--sub); }
+.u-member-price { font-size: 11px; color: #b26a00; margin-top: 2px; }
+.u-was { font-size: 11px; color: var(--sub); }
+.u-total .u-was { font-size: 13px; margin-left: 4px; }
+.u-saved { font-size: 13px; color: var(--accent); margin: -12px 0 16px; }
+.done-cta { justify-content: center; margin-top: 14px; }
+.u-login-sheet { text-align: center; padding: 4px 0 8px; }
+.u-login-btns { display: flex; flex-direction: column; gap: 10px; margin: 20px 0 6px; }
+.u-login-btn { height: 48px; border-radius: 12px; font-size: 16px; font-weight: 600; }
+.u-login-btn:disabled { opacity: 0.6; }
+.u-login-btn.wechat { background: #07c160; color: #fff; }
+.u-login-btn.apple { background: #000; color: #fff; }
+.u-login-btn.google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+.u-login-btn.email { background: var(--ctrl); color: var(--text); }
+@media (prefers-color-scheme: dark) {
+  .u-login-btn.apple { background: #fff; color: #000; }
+}
+.u-paybtn + .u-paybtn { margin-top: 10px; }
+.u-paybtn.wechat { background: #07c160; }
+.u-paybtn.applepay { background: #000; color: #fff; font-size: 18px; }
+.u-paybtn.card { background: #635bff; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  .u-paybtn.applepay { background: #fff; color: #000; }
+}
+.biz-fx { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+/* account entry + simulated sign-in screens */
+.home-title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.u-account { padding: 6px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.u-account.member { background: var(--card); color: var(--text); font-weight: 500; }
+.u-account-head { display: flex; align-items: center; gap: 12px; padding: 8px 4px 16px; border-bottom: 1px solid var(--line); text-align: left; }
+.mk { display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
+.mk-title { font-size: 18px; font-weight: 600; }
+.mk-btn { height: 46px; border-radius: 10px; font-size: 16px; font-weight: 600; }
+.mk-btn:disabled { opacity: 0.5; }
+.mk-btn.apple, .mk-btn.dark { background: #000; color: #fff; }
+.mk-btn.wx { background: #07c160; color: #fff; flex: 1; }
+.mk-btn.ghost { background: var(--ctrl); color: var(--text); flex: 1; }
+@media (prefers-color-scheme: dark) { .mk-btn.apple, .mk-btn.dark { background: #fff; color: #000; } }
+.mk-link { color: var(--sub); font-size: 14px; padding: 6px; }
+.mk-row { display: flex; gap: 12px; margin-top: 6px; }
+.mk-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e8eaed; color: #555; display: inline-grid; place-items: center; font-weight: 600; flex: none; }
+.mk-avatar.g { background: #1a73e8; color: #fff; }
+.mk-avatar.sm { width: 22px; height: 22px; font-size: 12px; }
+/* WeChat authorize */
+.mk-wx { text-align: left; }
+.mk-wx-app { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.mk-wx-logo { width: 28px; height: 28px; border-radius: 6px; background: var(--accent-soft); display: grid; place-items: center; }
+.mk-wx-body { font-size: 17px; font-weight: 600; margin: 6px 0 4px; }
+.mk-wx-user { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; }
+/* Apple */
+.mk-apple-logo { font-size: 40px; line-height: 1; }
+.mk-options { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: var(--ctrl); margin: 6px 0; }
+.mk-opt { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px; text-align: left; position: relative; }
+.mk-opt + .mk-opt { border-top: 1px solid var(--line); }
+.mk-opt small { color: var(--sub); font-size: 12px; }
+.mk-opt.on::after { content: "✓"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #0a84ff; font-weight: 700; }
+/* Google */
+.mk-g { font-size: 34px; font-weight: 700; background: linear-gradient(90deg, #4285f4, #34a853, #fbbc05, #ea4335); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mk-acct { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-top: 1px solid var(--line); text-align: left; }
+.mk-acct-text { flex: 1; display: flex; flex-direction: column; }
+.mk-acct-text small { color: var(--sub); font-size: 12px; }
+/* email */
+.mk-input { height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px; outline: none; }
+.mk-input:focus { border-color: var(--accent); }
+.mk-input.code { text-align: center; letter-spacing: 10px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.mk-hint { font-size: 12px; color: var(--warn); }
+
+/* brand-logo buttons: logo + label, centred */
+.u-login-btn, .u-paybtn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.u-login-btn svg, .u-paybtn svg { flex: none; }
+.u-paybtn.applepay { gap: 4px; font-weight: 600; letter-spacing: 0.2px; }
+.u-login-btn.google { font-weight: 500; }
+.mk-apple-logo, .mk-g { display: flex; justify-content: center; color: var(--text); }
+.mk-g { background: none; -webkit-background-clip: initial; background-clip: initial; }
+
+/* NFC "feed your mat" step */
+.u-matsheet { text-align: center; padding: 4px 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.u-mat-scan { width: 84px; height: 84px; margin: 4px auto 10px; border-radius: 50%; background: var(--accent-soft); position: relative; display: grid; place-items: center; }
+.u-mat-scan span { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); }
+.u-mat-scan::before, .u-mat-scan::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: matPing 1.8s ease-out infinite; }
+.u-mat-scan::after { animation-delay: 0.9s; }
+@keyframes matPing { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
+.u-mat-wait { font-size: 13px; color: var(--accent); margin-top: 6px; }
+.u-mat-result { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.u-mat-icon { width: 56px; height: 56px; margin: 0 auto 4px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: var(--accent-soft); color: var(--accent); }
+.u-mat-result.personal .u-mat-icon { background: rgba(255, 180, 0, 0.15); }
+.u-mat-sub { font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+.u-paybtn.personal { background: var(--accent); }
+.u-sim { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.u-sim-title { font-size: 12px; color: var(--warn); margin-bottom: 8px; }
+.u-sim .chips { max-height: 132px; overflow-y: auto; }
+.u-sim .chip { font-size: 12px; padding: 6px 10px; }
+.u-sim .chip.own { background: rgba(255, 180, 0, 0.15); color: #b26a00; }
+.u-matline { font-size: 12px; color: var(--accent); margin-top: 6px; }
+.biz-grid.four { grid-template-columns: repeat(4, 1fr); }
+.biz-note { font-size: 12px; color: var(--sub); margin-top: 10px; text-align: center; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+
+/* prepaid passes */
+.mode.pass { gap: 2px; }
+.mode.pass.hot { border-color: rgba(255, 180, 0, 0.35); }
+.mode.pass.selected {
+  background: rgba(255, 180, 0, 0.16); border-color: #ffb400;
+  box-shadow: 0 4px 14px rgba(255, 180, 0, 0.28); animation: pass-pop 0.32s ease-out;
+}
+.mode.pass.selected .mode-label, .mode.pass.selected .u-price { color: #d98e00; }
+@keyframes pass-pop { 0% { transform: scale(0.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.u-pass-note { font-size: 11px; margin-top: 10px; text-align: center; }
+.u-valid { font-size: 12px; color: var(--sub); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.u-valid.low { color: var(--danger); }
+
+/* admin: simulated NFC tag writing */
+.nfc-writer { text-align: center; padding: 6px 0 4px; }
+.nfc-anim { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; gap: 28px; margin-bottom: 6px; }
+.nfc-reader { position: relative; width: 92px; height: 92px; border-radius: 22px; background: var(--ctrl); display: grid; place-items: center; }
+.nfc-logo { font-weight: 800; font-size: 15px; letter-spacing: 1px; color: var(--accent); }
+.nfc-wave { position: absolute; inset: 0; border-radius: 22px; border: 2px solid var(--accent); opacity: 0; }
+.nfc-anim.wait .nfc-wave, .nfc-anim.write .nfc-wave { animation: nfcWave 1.6s ease-out infinite; }
+.nfc-wave.w2 { animation-delay: 0.5s !important; }
+.nfc-wave.w3 { animation-delay: 1s !important; }
+@keyframes nfcWave { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
+.nfc-tag { width: 64px; height: 44px; border-radius: 10px; background: var(--card); border: 1.5px dashed var(--accent); display: grid; place-items: center; font-size: 22px; transition: transform 0.6s ease; }
+.nfc-anim.wait .nfc-tag { animation: nfcApproach 1.6s ease-in-out infinite; }
+.nfc-anim.write .nfc-tag { transform: translateX(-20px); border-style: solid; }
+.nfc-anim.done .nfc-tag { transform: translateX(-20px); background: var(--accent); color: #fff; border-style: solid; }
+@keyframes nfcApproach { 0%, 100% { transform: translateX(26px); } 50% { transform: translateX(-12px); } }
+.nfc-bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin: 14px 8px 0; }
+.nfc-bar > div { height: 100%; background: var(--accent); transition: width 0.09s linear; }

@@ -384,15 +384,18 @@ def main_test():
         # ---------------- end-user flow: login -> reserve -> pay (mock) -> start -> complete ----------------
         assert c.get("/api/u/config").json() == {"wechat_login": False, "mock_login": True, "payment_mode": "mock"}
         assert c.post("/api/u/login/wechat", {"code": "x"}).status_code == 400  # WeChat not configured in tests
-        t1 = c.post("/api/u/login/mock", {"client_id": "phone-aaaaaaaa"}).json()["token"]
-        t2 = c.post("/api/u/login/mock", {"client_id": "phone-bbbbbbbb"}).json()["token"]
+        t1 = c.post("/api/u/login/guest", {"client_id": "phone-aaaaaaaa"}).json()["token"]
+        t2 = c.post("/api/u/login/guest", {"client_id": "phone-bbbbbbbb"}).json()["token"]
         H1, H2 = {"Authorization": f"Bearer {t1}"}, {"Authorization": f"Bearer {t2}"}
-        assert c.get("/api/u/me", headers=H1).json()["provider"] == "mock"
+        me1 = c.get("/api/u/me", headers=H1).json()
+        assert me1["provider"] == "guest" and me1["is_member"] is False, me1
         assert c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}).status_code == 401
         assert c.get("/api/u/me", headers={"Authorization": "Bearer forged.sig"}).status_code == 401
 
         m = c.get("/api/u/machines/yoga-001", headers=H1).json()
         assert m["available"] and [x["price_cents"] for x in m["modes"]] == [300, 500, 800], m
+        assert [x["your_price_cents"] for x in m["modes"]] == [300, 500, 800] and not m["is_member"] and m["currency"] == "CNY"
+        assert [p["product"] for p in m["products"]] == ["pack5", "pack10", "monthly"] and m["wallet"]["credits_left"] == 0
         o = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=H1).json()
         assert o["status"] == "CREATED" and o["amount_cents"] == 300, o
         r = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "STANDARD"}, headers=H2)
@@ -472,6 +475,126 @@ def main_test():
         qr = c.get("/api/devices/yoga-001/qrcode.svg")
         assert qr.status_code == 200 and "<svg" in qr.text
         assert c.get("/api/devices/yoga-001/wxacode.png").status_code == 400      # WeChat not configured
+
+        # ---- guest -> member (50% off), order merge, overseas pricing
+        g_orders = len(c.get("/api/u/orders", headers=H1).json())
+        mem = c.post("/api/u/login/mock", {"client_id": "phone-aaaaaaaa", "provider": "apple"}, headers=H1).json()
+        assert mem["user"]["is_member"] and mem["user"]["provider"] == "mock_apple" and mem["merged_orders"] == g_orders, mem
+        HM = {"Authorization": f"Bearer {mem['token']}"}
+        assert len(c.get("/api/u/orders", headers=HM).json()) == g_orders           # guest history kept
+        assert c.get("/api/u/orders", headers=H1).json() == []                       # moved away from the guest
+        e1 = c.post("/api/u/login/mock", {"client_id": "phone-cccccccc", "provider": "email", "email": "Amy@Example.com", "nickname": "amy"}).json()
+        e2 = c.post("/api/u/login/mock", {"client_id": "phone-dddddddd", "provider": "email", "email": "amy@example.com"}).json()
+        assert e1["user"]["id"] == e2["user"]["id"] and e1["user"]["nickname"] == "amy", (e1, e2)   # same email = same account
+        assert c.post("/api/u/login/mock", {"client_id": "phone-cccccccc", "provider": "email", "email": "not-an-email"}).status_code == 422
+        mm = c.get("/api/u/machines/yoga-001", headers=HM).json()
+        assert mm["is_member"] and [x["your_price_cents"] for x in mm["modes"]] == [300, 500, 800], mm   # no member discount any more
+        ov = c.get("/api/u/machines/yoga-001?region=oversea", headers=HM).json()
+        assert ov["currency"] == "USD" and [x["price_cents"] for x in ov["modes"]] == [200, 300, 400]
+        assert [x["your_price_cents"] for x in ov["modes"]] == [200, 300, 400] and ov["modes"][0]["label_en"] == "Quick", ov
+        assert ov["venue"]["name_en"] == "KeChuang Yoga" and ov["venue"]["grade_key"] in ("excellent", "good", "fair", "poor", "none")
+        om = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK", "region": "oversea"}, headers=HM).json()
+        assert om["amount_cents"] == 200 and om["currency"] == "USD" and om["region"] == "oversea", om
+        assert c.post(f"/api/u/orders/{om['id']}/mock-pay", headers=HM).json()["status"] == "RUNNING"
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.COMPLETED
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get(f"/api/u/orders/{om['id']}", headers=HM).json()["status"] == "COMPLETED")
+        assert c.get(f"/api/u/orders/{om['id']}", headers=HM).json()["machine"]["currency"] == "USD"
+        st2 = c.get("/api/stats").json()["total"]
+        assert st2["revenue_by_currency"] == {"CNY": 800, "USD": 200} and st2["revenue_cents"] == 800, st2   # never mix currencies
+        assert c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK", "region": "mars"}, headers=HM).status_code == 422
+
+        # ---------------- NFC studio mats: studio mat free (billed to studio) vs personal mat paid ----------------
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.IDLE
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get("/api/devices/yoga-001/state").json()["state"]["status"] == "IDLE")
+        info = c.get("/api/u/machines/yoga-001/mat").json()
+        assert info["simulate"] and len(info["studio_mats"]) == 12 and info["detection"] is None, info
+        tag3 = info["studio_mats"][2]["tag"]
+        HG = H2  # a guest
+        det = c.post("/api/u/machines/yoga-001/simulate-mat", {"tag": tag3}).json()
+        assert det["kind"] == "studio" and det["label"] == "公用垫 #03", det
+        so = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=HG).json()
+        assert so["status"] == "RUNNING" and so["amount_cents"] == 0 and so["billed_to"] == "venue" and so["mat_tag"] == tag3, so
+        assert c.get("/api/u/machines/yoga-001/mat").json()["detection"] is None          # consumed by the order
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.COMPLETED
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get(f"/api/u/orders/{so['id']}", headers=HG).json()["status"] == "COMPLETED")
+        m3 = next(m for m in c.get("/api/venues/v-home/mats").json() if m["tag"] == tag3)
+        assert m3["clean_count"] == 1 and m3["last_cleaned_at"], m3                         # per-mat cleaning log
+        stn = c.get("/api/stats").json()["total"]
+        assert stn["studio_cleans"] == 1 and stn["studio_fee_by_currency"] == {"CNY": 50}, stn
+        assert stn["revenue_by_currency"] == {"CNY": 800, "USD": 200}, stn                 # studio clean is not user revenue
+        vd = c.get("/api/u/venues/v-home").json()["studio_mats"]
+        assert vd["count"] == 12 and vd["cleaned_today"] == 1 and vd["last_cleaned_at"], vd
+
+        # another studio's tagged mat -> cleaned as a personal mat (user pays)
+        main.app.state.db.add_mat("04:FF:00:11:22:33:44", "v-demo-1", "公用垫 #01")
+        assert c.post("/api/u/machines/yoga-001/simulate-mat", {"tag": "04:FF:00:11:22:33:44"}).json()["kind"] == "foreign"
+        fo = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=HG).json()
+        assert fo["status"] == "CREATED" and fo["amount_cents"] == 300 and fo["billed_to"] == "user", fo
+        c.post(f"/api/u/orders/{fo['id']}/cancel", headers=HG)
+
+        # no tag -> personal mat; real hardware path: MQTT event MAT_DETECTED
+        assert c.post("/api/u/machines/yoga-001/simulate-mat", {"tag": None}).json()["kind"] == "personal"
+        BACKEND_DISPATCH("yoga-cleaner/yoga-001/event", json.dumps({"protocol_version": "1.0", "device_id": "yoga-001", "timestamp": int(time.time()),
+                         "event": "MAT_DETECTED", "message": "", "data": {"tag": tag3}}).encode(), False)
+        assert wait_for(lambda: (c.get("/api/u/machines/yoga-001/mat").json()["detection"] or {}).get("kind") == "studio")
+        main.app.state.mat_service._detections["yoga-001"]["at"] -= 999                     # stale reading expires
+        assert c.get("/api/u/machines/yoga-001/mat").json()["detection"] is None
+        new = c.post("/api/venues/v-home/mats").json()
+        assert new["label"] == "公用垫 #13" and len(c.get("/api/venues/v-home/mats").json()) == 13
+        assert c.post("/api/venues/nope/mats").status_code == 404
+
+        # ---------------- prepaid passes: credit packs / monthly replace the member discount ----------------
+        assert c.post("/api/u/passes", {"product": "pack5"}, headers=HG).status_code == 403          # guests must sign in
+        w = c.post("/api/u/passes", {"product": "pack5"}, headers=HM).json()["wallet"]
+        assert w == {"credits_left": 5, "monthly_until": None}, w
+        assert c.get("/api/u/passes", headers=HM).json()["wallet"]["credits_left"] == 5
+        assert c.get("/api/u/passes?region=oversea", headers=HM).json()["wallet"]["credits_left"] == 0   # wallets are per region
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.IDLE
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get("/api/devices/yoga-001/state").json()["state"]["status"] == "IDLE")
+        po = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "DEEP_CLEAN"}, headers=HM).json()
+        assert po["status"] == "RUNNING" and po["amount_cents"] == 0 and po["billed_to"] == "pass" and po["pay_channel"] == "credit", po
+        assert c.get("/api/u/machines/yoga-001", headers=HM).json()["wallet"]["credits_left"] == 4
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.COMPLETED
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get(f"/api/u/orders/{po['id']}", headers=HM).json()["status"] == "COMPLETED")
+        # machine refuses to start -> the credit comes back
+        DEVICE.water_level = 0
+        pf = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=HM).json()
+        assert pf["status"] == "REFUNDED" and "退回" in pf["message"], pf
+        DEVICE.water_level = 100
+        assert c.get("/api/u/passes", headers=HM).json()["wallet"]["credits_left"] == 4
+        # studio mat still wins over credits (free for the user, no credit used)
+        c.post("/api/u/machines/yoga-001/simulate-mat", {"tag": tag3})
+        sm = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "QUICK"}, headers=HM).json()
+        assert sm["billed_to"] == "venue", sm
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.COMPLETED
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get(f"/api/u/orders/{sm['id']}", headers=HM).json()["status"] == "COMPLETED")
+        assert c.get("/api/u/passes", headers=HM).json()["wallet"]["credits_left"] == 4
+        # monthly pass: used before credits; renewing extends it
+        w1 = c.post("/api/u/passes", {"product": "monthly"}, headers=HM).json()["wallet"]
+        w2 = c.post("/api/u/passes", {"product": "monthly"}, headers=HM).json()["wallet"]
+        assert round((w2["monthly_until"] - w1["monthly_until"]) / 86400) == 30, (w1, w2)
+        mo = c.post("/api/u/orders", {"device_id": "yoga-001", "mode": "STANDARD"}, headers=HM).json()
+        assert mo["pay_channel"] == "monthly" and mo["amount_cents"] == 0, mo
+        assert c.get("/api/u/passes", headers=HM).json()["wallet"]["credits_left"] == 4               # monthly first
+        with DEVICE.lock:
+            DEVICE.status = DeviceStatus.COMPLETED
+        DEVICE.publish_state()
+        assert wait_for(lambda: c.get(f"/api/u/orders/{mo['id']}", headers=HM).json()["status"] == "COMPLETED")
+        stp = c.get("/api/stats").json()["total"]
+        assert stp["passes_sold"] == 3 and stp["revenue_by_currency"]["CNY"] == 800 + 2000 + 4900 * 2, stp   # pass sales = revenue
+        assert c.post("/api/u/passes", {"product": "lifetime"}, headers=HM).status_code == 422
 
         # LWT -> offline
         BACKEND_DISPATCH("yoga-cleaner/yoga-001/availability", json.dumps({"device_id": "yoga-001", "status": "OFFLINE", "timestamp": 0}).encode(), True)

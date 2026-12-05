@@ -48,11 +48,12 @@ def score_from(stats: dict[str, Any]) -> dict[str, Any]:
     used = {k: v for k, v in parts.items() if v is not None}
     if not used or (stats.get("completed_7d") or 0) == 0 and not stats.get("rating_count"):
         # a machine that has never cleaned anything has no meaningful cleanliness score yet
-        return {"score": None, "stars": None, "grade": "暂无评分", "breakdown": _breakdown(parts)}
+        return {"score": None, "stars": None, "grade": "暂无评分", "grade_key": "none", "breakdown": _breakdown(parts)}
     wsum = sum(WEIGHTS[k] for k in used)
     score = round(100 * sum(WEIGHTS[k] * v for k, v in used.items()) / wsum)
     grade = "优秀" if score >= 90 else "良好" if score >= 75 else "一般" if score >= 60 else "待改进"
-    return {"score": score, "stars": round(score / 20, 1), "grade": grade, "breakdown": _breakdown(parts)}
+    key = "excellent" if score >= 90 else "good" if score >= 75 else "fair" if score >= 60 else "poor"
+    return {"score": score, "stars": round(score / 20, 1), "grade": grade, "grade_key": key, "breakdown": _breakdown(parts)}
 
 
 def _breakdown(parts: dict[str, Optional[float]]) -> list[dict[str, Any]]:
@@ -121,8 +122,11 @@ class VenueService:
         return {
             "id": v["id"],
             "name": v["name"],
+            "name_en": v.get("name_en", v["name"]),
             "type": v.get("type", "瑜伽馆"),
+            "type_en": v.get("type_en", "Yoga studio" if v.get("type", "瑜伽馆") == "瑜伽馆" else "Gym"),
             "address": v.get("address", ""),
+            "address_en": v.get("address_en", v.get("address", "")),
             "lat": v["lat"],
             "lng": v["lng"],
             "hours": v.get("hours", ""),
@@ -135,7 +139,7 @@ class VenueService:
             "rating_avg": st.get("rating_avg"),
             "rating_count": st.get("rating_count", 0),
             "completed_7d": st.get("completed_7d", 0),
-            **{k: sc[k] for k in ("score", "stars", "grade")},
+            **{k: sc[k] for k in ("score", "stars", "grade", "grade_key")},
         }
 
     def nearby(self, lat: Optional[float], lng: Optional[float], limit: int = 20) -> dict[str, Any]:
@@ -152,6 +156,9 @@ class VenueService:
         st = self._stats(v)
         out = self.summary(v, lat, lng)
         out["score_breakdown"] = score_from(st)["breakdown"]
+        mats = getattr(self, "mats", None)
+        if mats and not v.get("demo"):
+            out["studio_mats"] = mats.summary(v["id"])  # count / cleaned today / last cleaned
         out["completion_rate"] = st.get("completion_rate")
         if not v.get("demo"):
             out["devices"] = []

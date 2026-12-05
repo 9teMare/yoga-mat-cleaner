@@ -43,17 +43,30 @@ function StatsCard({ tick }: { tick: number }) {
         <div className="biz-revenue">
           <span className="biz-label">收入{data?.payment_mode === "mock" && <em>模拟</em>}</span>
           <b>¥{s ? (s.revenue_cents / 100).toFixed(2) : "--"}</b>
+          {s && Object.entries(s.revenue_by_currency ?? {})
+            .filter(([c, v]) => c !== "CNY" && v > 0)
+            .map(([c, v]) => (
+              <span key={c} className="biz-fx">+ {c} {(v / 100).toFixed(2)}</span>
+            ))}
         </div>
         <div className="biz-time">
           <span className="biz-label">清洁时长</span>
           <b>{s ? fmtSpan(s.cleaning_seconds) : "--"}</b>
         </div>
       </div>
-      <div className="biz-grid">
+      <div className="biz-grid four">
         <div><b>{s?.paid_orders ?? "-"}</b><span>付费订单</span></div>
+        <div><b>{s?.studio_cleans ?? "-"}</b><span>门店买单</span></div>
         <div><b>{s?.completed ?? "-"}</b><span>完成清洁</span></div>
         <div><b>{s?.refunds ?? "-"}</b><span>退款</span></div>
       </div>
+      {s && s.passes_sold > 0 && <div className="biz-note">含次卡 / 包月售出 {s.passes_sold} 份</div>}
+      {s && s.studio_cleans > 0 && (
+        <div className="biz-note">
+          公用垫清洁 {s.studio_cleans} 次，按次应向门店收取 ¥{((s.studio_fee_by_currency?.CNY ?? 0) / 100).toFixed(2)}
+          {Object.entries(s.studio_fee_by_currency ?? {}).filter(([c]) => c !== "CNY").map(([c, v]) => ` + ${c} ${(v / 100).toFixed(2)}`)}
+        </div>
+      )}
     </div>
   );
 }

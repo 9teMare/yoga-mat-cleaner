@@ -36,10 +36,11 @@ def list_orders(request: Request, device_id: Optional[str] = None, limit: int = 
 
 @router.get("/api/devices/{device_id}/qrcode.svg")
 def machine_qrcode(request: Request, device_id: str):
-    """QR code for the machine sticker -> H5 user page (works in WeChat and any phone camera)."""
+    """QR code for the machine sticker -> user page (/cn/ by default, ?region=oversea for /oversea/)."""
     if request.app.state.device_service.snapshot(device_id) is None:
         raise HTTPException(404, "unknown device")
-    url = f"{public_base(request)}/u/?d={device_id}"
+    region = "oversea" if request.query_params.get("region") == "oversea" else "cn"
+    url = f"{public_base(request)}/{region}/?d={device_id}"
     buf = io.BytesIO()
     segno.make(url, error="m").save(buf, kind="svg", scale=8, border=2, dark="#111111")
     return Response(buf.getvalue(), media_type="image/svg+xml", headers={"X-QR-URL": url})
@@ -70,3 +71,18 @@ def business_stats(request: Request, device_id: Optional[str] = None):
         "week": db.business_stats(now - 7 * 86400, device_id),
         "total": db.business_stats(0, device_id),
     }
+
+
+
+@router.get("/api/venues/{venue_id}/mats")
+def venue_mats(request: Request, venue_id: str):
+    """Studio-owned mats (NFC tags) with each mat's cleaning log."""
+    return request.app.state.mat_service.list(venue_id)
+
+
+@router.post("/api/venues/{venue_id}/mats")
+def add_venue_mat(request: Request, venue_id: str):
+    """Register a new studio mat (simulates writing a new NFC tag)."""
+    if not any(v["id"] == venue_id for v in request.app.state.venue_service.venues):
+        raise HTTPException(404, "门店不存在")
+    return request.app.state.mat_service.add(venue_id)

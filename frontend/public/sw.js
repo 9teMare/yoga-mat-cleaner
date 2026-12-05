@@ -1,6 +1,11 @@
 // Service worker: offline app shell. Never caches /api or /ws (always live data).
-const CACHE = "yoga-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+// One service worker (scope "/") serves all three installable apps: /admin/, /cn/, /oversea/.
+const CACHE = "yoga-v2";
+const SHELL = [
+  "/admin/", "/cn/", "/oversea/",
+  "/admin.webmanifest", "/cn.webmanifest", "/oversea.webmanifest",
+  "/icons/admin-icon-192.png", "/icons/cn-icon-192.png", "/icons/oversea-icon-192.png",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -38,6 +43,13 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(req)
       .then((res) => putCache(req, res))
-      .catch(() => caches.match(req).then((hit) => hit || caches.match("/"))),
+      .catch(() =>
+        caches.match(req).then((hit) => {
+          if (hit) return hit;
+          // offline fallback: the shell of whichever app this page belongs to
+          const app = ["/cn/", "/oversea/"].find((p) => url.pathname.startsWith(p)) || "/admin/";
+          return caches.match(app);
+        }),
+      ),
   );
 });

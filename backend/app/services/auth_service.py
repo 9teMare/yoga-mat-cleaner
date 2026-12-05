@@ -63,4 +63,4 @@ class AuthService:
 
 
 def public_user(u: dict[str, Any]) -> dict[str, Any]:
-    return {"id": u["id"], "provider": u["provider"], "nickname": u["nickname"] or f"用户{u['id']:04d}"}
+    return {"id": u["id"], "provider": u["provider"], "nickname": u["nickname"] or f"用户{u['id']:04d}", "is_member": u["provider"] != "guest"}

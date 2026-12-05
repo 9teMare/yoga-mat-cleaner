@@ -59,9 +59,27 @@ class Settings(BaseSettings):
     allow_mock_login: bool = True
     # Payment is simulated for now ("mock"); WeChat Pay needs a business entity + merchant account
     payment_mode: str = "mock"
-    price_quick_cents: int = 300
+    # List prices per region (smallest currency unit). Guests pay list price; members get member_discount.
+    price_quick_cents: int = 300          # cn, CNY
     price_standard_cents: int = 500
     price_deep_clean_cents: int = 800
+    oversea_currency: str = "USD"
+    oversea_price_quick_cents: int = 200  # oversea
+    oversea_price_standard_cents: int = 300
+    oversea_price_deep_clean_cents: int = 400
+    # Prepaid passes (members only): credits = 1 clean of any mode, never expire, usable at every partner studio;
+    # monthly = unlimited cleans for 30 days. Replaces the old member discount.
+    pass5_cents: int = 2000               # cn, CNY
+    pass10_cents: int = 3500
+    monthly_cents: int = 4900
+    oversea_pass5_cents: int = 1000       # oversea, USD
+    oversea_pass10_cents: int = 1700
+    oversea_monthly_cents: int = 2500
+    # Studio mats carry an NFC tag: cleaning them is free for the user and billed to the studio per clean.
+    studio_per_clean_cents: int = 50          # cn, CNY
+    oversea_studio_per_clean_cents: int = 10  # oversea, USD
+    # Until the hardware NFC reader exists, let the user page simulate "which mat the machine read".
+    simulate_nfc: bool = True
     order_expire_seconds: int = 300
     # Optional efficacy claim shown after cleaning. ONLY fill in with a third-party lab report for THIS machine,
     # e.g. CLEAN_CLAIM_TEXT=对金黄色葡萄球菌、大肠杆菌杀灭率≥99.9%  CLEAN_CLAIM_SOURCE=XX检测中心 报告编号XXXX

@@ -76,6 +76,29 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_device ON orders(device_id, status);
+CREATE TABLE IF NOT EXISTS passes (
+    id            TEXT PRIMARY KEY,
+    user_id       INTEGER NOT NULL,
+    product       TEXT NOT NULL,             -- pack5 / pack10 / monthly
+    region        TEXT NOT NULL,
+    currency      TEXT NOT NULL,
+    price_cents   INTEGER NOT NULL,
+    credits_total INTEGER,                   -- NULL for monthly (unlimited)
+    credits_left  INTEGER,
+    starts_at     REAL NOT NULL,
+    expires_at    REAL,                      -- NULL = never (credit packs)
+    paid_at       REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_passes_user ON passes(user_id, region);
+CREATE TABLE IF NOT EXISTS mats (
+    tag             TEXT PRIMARY KEY,          -- NFC tag UID on a studio-owned mat
+    venue_id        TEXT NOT NULL,
+    label           TEXT NOT NULL,
+    created_at      REAL NOT NULL,
+    clean_count     INTEGER NOT NULL DEFAULT 0,
+    last_cleaned_at REAL
+);
+CREATE INDEX IF NOT EXISTS idx_mats_venue ON mats(venue_id);
 """
 
 
@@ -94,7 +117,10 @@ class Database:
     def _migrate(self) -> None:
         """Additive migrations for databases created by older versions."""
         cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(orders)").fetchall()}
-        for name, typ in (("rating", "INTEGER"), ("rating_comment", "TEXT"), ("rated_at", "REAL")):
+        for name, typ in (("rating", "INTEGER"), ("rating_comment", "TEXT"), ("rated_at", "REAL"),
+                          ("currency", "TEXT"), ("region", "TEXT"), ("list_amount_cents", "INTEGER"),
+                          ("mat_tag", "TEXT"), ("billed_to", "TEXT"), ("venue_id", "TEXT"), ("studio_fee_cents", "INTEGER"),
+                          ("pass_id", "TEXT")):
             if name not in cols:
                 self._conn.execute(f"ALTER TABLE orders ADD COLUMN {name} {typ}")
 
@@ -257,13 +283,33 @@ class Database:
     def business_stats(self, since: float, device_id: Optional[str] = None) -> dict[str, Any]:
         dev = " AND device_id = ?" if device_id else ""
         args = (since, device_id) if device_id else (since,)
+        rev = self._all(
+            "SELECT COALESCE(currency, 'CNY') AS currency, SUM(amount_cents) AS cents FROM orders "
+            f"WHERE paid_at IS NOT NULL AND paid_at >= ? AND status NOT IN ('REFUNDED','START_FAILED'){dev} GROUP BY COALESCE(currency, 'CNY')",
+            args,
+        )
+        # pass sales are platform-wide (not tied to a machine), so they're only included in the all-device view
+        ps = [] if device_id else self._all(
+            "SELECT currency, SUM(price_cents) AS cents, COUNT(*) AS n FROM passes WHERE paid_at >= ? GROUP BY currency", (since,)
+        )
+        for p in ps:
+            hit = next((r for r in rev if r["currency"] == p["currency"]), None)
+            if hit:
+                hit["cents"] = (hit["cents"] or 0) + (p["cents"] or 0)
+            else:
+                rev.append({"currency": p["currency"], "cents": p["cents"]})
         o = self._one(
-            "SELECT COALESCE(SUM(CASE WHEN status NOT IN ('REFUNDED','START_FAILED') THEN amount_cents END), 0) AS revenue_cents, "
+            "SELECT COALESCE(SUM(CASE WHEN status NOT IN ('REFUNDED','START_FAILED') AND COALESCE(currency, 'CNY') = 'CNY' THEN amount_cents END), 0) AS revenue_cents, "
             "COALESCE(SUM(status NOT IN ('REFUNDED','START_FAILED')), 0) AS paid_orders, "
             "COALESCE(SUM(status IN ('REFUNDED','START_FAILED')), 0) AS refunds "
             f"FROM orders WHERE paid_at IS NOT NULL AND paid_at >= ?{dev}",
             args,
         ) or {}
+        sb = self._all(
+            "SELECT COALESCE(currency, 'CNY') AS currency, COUNT(*) AS n, COALESCE(SUM(studio_fee_cents), 0) AS fee FROM orders "
+            f"WHERE billed_to = 'venue' AND status = 'COMPLETED' AND finished_at >= ?{dev} GROUP BY COALESCE(currency, 'CNY')",
+            args,
+        )
         c = self._one(
             "SELECT COUNT(*) AS cleanings, COALESCE(SUM(result = 'COMPLETED'), 0) AS completed, "
             "COALESCE(SUM(ended_at - started_at), 0) AS cleaning_seconds "
@@ -271,7 +317,11 @@ class Database:
             args,
         ) or {}
         return {
-            "revenue_cents": int(o.get("revenue_cents") or 0),
+            "revenue_cents": next((int(r["cents"] or 0) for r in rev if r["currency"] == "CNY"), 0),  # CNY, incl. pass sales
+            "passes_sold": sum(int(p["n"]) for p in ps),
+            "revenue_by_currency": {r["currency"]: int(r["cents"] or 0) for r in rev},
+            "studio_cleans": sum(int(r["n"]) for r in sb),                       # studio mats, billed to the studio
+            "studio_fee_by_currency": {r["currency"]: int(r["fee"] or 0) for r in sb},
             "paid_orders": int(o.get("paid_orders") or 0),
             "refunds": int(o.get("refunds") or 0),
             "cleanings": int(c.get("cleanings") or 0),
@@ -294,3 +344,46 @@ class Database:
             (*device_ids, day_start, until + 0.001),
         )
         return int(row["n"]) if row else 0
+
+    def merge_user_orders(self, from_user: int, to_user: int) -> int:
+        """Guest -> member: move the guest's orders to the member account."""
+        cur = self._exec("UPDATE orders SET user_id = ? WHERE user_id = ?", (to_user, from_user))
+        return cur.rowcount
+
+    # --- studio mats (NFC tags) ---
+    def add_mat(self, tag: str, venue_id: str, label: str) -> None:
+        self._exec("INSERT OR IGNORE INTO mats(tag, venue_id, label, created_at) VALUES (?,?,?,?)", (tag, venue_id, label, time.time()))
+
+    def get_mat(self, tag: str) -> Optional[dict[str, Any]]:
+        return self._one("SELECT * FROM mats WHERE tag = ?", (tag,))
+
+    def list_mats(self, venue_id: str) -> list[dict[str, Any]]:
+        return self._all("SELECT * FROM mats WHERE venue_id = ? ORDER BY created_at, label", (venue_id,))
+
+    def mark_mat_cleaned(self, tag: str, at: float) -> None:
+        self._exec("UPDATE mats SET clean_count = clean_count + 1, last_cleaned_at = ? WHERE tag = ?", (at, tag))
+
+    def mat_summary(self, venue_id: str, since: float) -> dict[str, Any]:
+        row = self._one(
+            "SELECT COUNT(*) AS n, MAX(last_cleaned_at) AS last, SUM(last_cleaned_at >= ?) AS cleaned_since FROM mats WHERE venue_id = ?",
+            (since, venue_id),
+        ) or {}
+        return {"count": int(row.get("n") or 0), "last_cleaned_at": row.get("last"), "cleaned_today": int(row.get("cleaned_since") or 0)}
+
+    # --- prepaid passes ---
+    def insert_pass(self, p: dict[str, Any]) -> None:
+        cols = ", ".join(p)
+        self._exec(f"INSERT INTO passes({cols}) VALUES ({', '.join('?' for _ in p)})", tuple(p.values()))
+
+    def user_passes(self, user_id: int, region: str) -> list[dict[str, Any]]:
+        return self._all("SELECT * FROM passes WHERE user_id = ? AND region = ? ORDER BY paid_at", (user_id, region))
+
+    def take_credit(self, pass_id: str) -> bool:
+        cur = self._exec("UPDATE passes SET credits_left = credits_left - 1 WHERE id = ? AND credits_left > 0", (pass_id,))
+        return cur.rowcount == 1
+
+    def return_credit(self, pass_id: str) -> None:
+        self._exec("UPDATE passes SET credits_left = credits_left + 1 WHERE id = ? AND credits_total IS NOT NULL", (pass_id,))
+
+    def merge_user_passes(self, from_user: int, to_user: int) -> None:
+        self._exec("UPDATE passes SET user_id = ? WHERE user_id = ?", (to_user, from_user))

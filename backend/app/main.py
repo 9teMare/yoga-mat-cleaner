@@ -22,6 +22,7 @@ from app.services.auth_service import AuthService
 from app.services.broadcaster import Broadcaster
 from app.services.cleaning_service import CleaningService
 from app.services.device_service import DeviceService
+from app.services.mat_service import MatService
 from app.services.order_service import OrderService
 from app.services.venue_service import VenueService
 from app.services.wechat import WeChatClient
@@ -63,6 +64,10 @@ async def lifespan(app: FastAPI):
     app.state.order_service = OrderService(db, device_service, cleaning_service, broadcaster, settings)
     app.state.venue_service = VenueService(db, device_service, settings)
     app.state.order_service.venues = app.state.venue_service
+    app.state.mat_service = MatService(db, app.state.venue_service, broadcaster)
+    app.state.order_service.mats = app.state.mat_service
+    app.state.venue_service.mats = app.state.mat_service
+    device_service.event_listeners.append(app.state.mat_service.handle_device_event)
 
     mqtt_client.start()
     watchdog = asyncio.create_task(device_service.offline_watchdog())

@@ -18,3 +18,4 @@
 .bar-price { flex: 1; }
 .price { font-size: 44rpx; font-weight: 700; color: #1a1a1a; }
 .bar-btn { margin: 0 !important; width: 340rpx !important; }
+.mode-was { font-size: 22rpx; color: #8a8f99; text-decoration: line-through; }

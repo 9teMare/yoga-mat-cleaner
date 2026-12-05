@@ -11,7 +11,10 @@
       "hours": "07:00–22:00",
       "device_ids": [
         "yoga-001"
-      ]
+      ],
+      "name_en": "KeChuang Yoga",
+      "address_en": "Science & Technology Park, Nanshan, Shenzhen (sample address)",
+      "studio_mats": 12
     },
     {
       "id": "v-demo-1",
@@ -21,7 +24,9 @@
       "address": "深圳市南山区文心五路（演示）",
       "lat": 22.5172,
       "lng": 113.9365,
-      "hours": "08:00–21:30"
+      "hours": "08:00–21:30",
+      "name_en": "Serenity Yoga · Coastal City",
+      "address_en": "Wenxin 5th Rd, Nanshan, Shenzhen (demo)"
     },
     {
       "id": "v-demo-2",
@@ -31,7 +36,9 @@
       "address": "深圳市南山区学府路（演示）",
       "lat": 22.5355,
       "lng": 113.9361,
-      "hours": "06:00–24:00"
+      "hours": "06:00–24:00",
+      "name_en": "Ignite Fitness · SZU",
+      "address_en": "Xuefu Rd, Nanshan, Shenzhen (demo)"
     },
     {
       "id": "v-demo-3",
@@ -41,7 +48,9 @@
       "address": "深圳市南山区后海大道（演示）",
       "lat": 22.5212,
       "lng": 113.948,
-      "hours": "09:00–21:00"
+      "hours": "09:00–21:00",
+      "name_en": "Flow Yoga · Houhai",
+      "address_en": "Houhai Ave, Nanshan, Shenzhen (demo)"
     },
     {
       "id": "v-demo-4",
@@ -51,7 +60,9 @@
       "address": "深圳市南山区蛇口工业八路（演示）",
       "lat": 22.49,
       "lng": 113.915,
-      "hours": "07:00–23:00"
+      "hours": "07:00–23:00",
+      "name_en": "Fit+ Studio · Shekou",
+      "address_en": "Gongye 8th Rd, Shekou, Shenzhen (demo)"
     },
     {
       "id": "v-demo-5",
@@ -61,7 +72,9 @@
       "address": "深圳市福田区福华三路（演示）",
       "lat": 22.5376,
       "lng": 114.056,
-      "hours": "08:00–22:00"
+      "hours": "08:00–22:00",
+      "name_en": "Zen Yoga · Futian CBD",
+      "address_en": "Fuhua 3rd Rd, Futian, Shenzhen (demo)"
     }
   ]
 }

@@ -162,7 +162,11 @@ export async function voiceStream(
 }
 
 export interface BizStats {
-  revenue_cents: number;
+  revenue_cents: number; // CNY
+  revenue_by_currency: Record<string, number>;
+  studio_cleans: number;
+  passes_sold: number;
+  studio_fee_by_currency: Record<string, number>;
   paid_orders: number;
   refunds: number;
   cleanings: number;

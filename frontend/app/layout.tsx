@@ -2,15 +2,10 @@ import type { Metadata, Viewport } from "next";
 import SWRegister from "./sw-register";
 import "./globals.css";
 
+// Shared defaults. Each installable app (/admin, /cn, /oversea) sets its own manifest, icons and title in its layout.
 export const metadata: Metadata = {
   title: "瑜伽垫清洁",
-  description: "瑜伽垫清洁机 远程控制",
-  manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "瑜伽垫清洁", statusBarStyle: "default" },
-  icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
-  },
+  description: "瑜伽垫清洁机",
   formatDetection: { telephone: false },
 };
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fmtDistance } from "@/lib/geo";
+import { useL } from "@/lib/i18n";
 import type { VenueSummary } from "@/lib/userApi";
 
 /**
@@ -101,6 +102,8 @@ export default function MiniMap({
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
 }) {
+  const L = useL();
+  const { t } = L;
   const points = useMemo(() => [...venues.map((v) => ({ lat: v.lat, lng: v.lng })), me ?? center], [venues, me, center]);
   const { project, kmPerPx } = useProjection(points);
   const [view, setView] = useState({ s: 1, tx: 0, ty: 0 });
@@ -188,7 +191,7 @@ export default function MiniMap({
               </text>
               {on && (
                 <text y={-118} textAnchor="middle" className="mm-pin-label">
-                  {v.name.split(" · ")[0]}
+                  {L.venueName(v).split(" · ")[0]}
                 </text>
               )}
             </g>
@@ -196,11 +199,11 @@ export default function MiniMap({
         })}
       </svg>
 
-      <div className="mm-badge">示意地图 · 位置按真实坐标</div>
+      <div className="mm-badge">{t.mapBadge}</div>
       <div className="mm-zoom">
-        <button onClick={() => zoom(1.3)} aria-label="放大">＋</button>
-        <button onClick={() => zoom(1 / 1.3)} aria-label="缩小">－</button>
-        <button onClick={() => setView({ s: 1, tx: 0, ty: 0 })} aria-label="复位">◎</button>
+        <button onClick={() => zoom(1.3)} aria-label="+">＋</button>
+        <button onClick={() => zoom(1 / 1.3)} aria-label="-">－</button>
+        <button onClick={() => setView({ s: 1, tx: 0, ty: 0 })} aria-label="reset">◎</button>
       </div>
       <div className="mm-scale">
         <div style={{ width: barLen * pxPerUnit }} />
@@ -211,18 +214,18 @@ export default function MiniMap({
         <button className="mm-card" onClick={() => onOpen(sel.id)}>
           <div className="mm-card-main">
             <div className="venue-name">
-              {sel.name}
-              {sel.demo && <span className="tag">演示数据</span>}
+              {L.venueName(sel)}
+              {sel.demo && <span className="tag">{t.demoTag}</span>}
             </div>
             <div className="venue-sub">
-              <span className="pill">{sel.type}</span>
+              <span className="pill">{L.venueType(sel)}</span>
               {sel.distance_km != null && <span>{fmtDistance(sel.distance_km)}</span>}
-              <span>· {sel.available ? `${sel.available} 台空闲` : "暂无空闲"}</span>
+              <span>· {sel.available ? t.freeCount(sel.available) : t.noFree}</span>
             </div>
           </div>
           <div className="mm-card-score" style={{ color: tone(sel.score) }}>
             {sel.stars != null ? sel.stars.toFixed(1) : "--"}
-            <span>查看 ›</span>
+            <span>{t.view}</span>
           </div>
         </button>
       )}

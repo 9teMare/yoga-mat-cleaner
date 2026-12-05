@@ -16,13 +16,13 @@ Page({
   async refresh(silent) {
     try {
       const m = await request('/api/u/machines/' + this.data.deviceId);
-      const modes = m.modes.map((x) => ({ ...x, price: money(x.price_cents) }));
+      const modes = m.modes.map((x) => ({ ...x, price: money(x.your_price_cents || x.price_cents), was: x.your_price_cents < x.price_cents ? money(x.price_cents) : '' }));
       const sel = modes.find((x) => x.mode === this.data.selected) || modes[1];
       this.setData({
         m, modes, loading: false, error: '',
         statusText: !m.online ? '离线' : (STATUS[m.status] || '未知'),
         remainText: mmss(m.remaining_time),
-        priceText: money(sel.price_cents),
+        priceText: money(sel.your_price_cents || sel.price_cents),
       });
     } catch (e) {
       if (!silent) this.setData({ loading: false, error: e.message });
@@ -32,7 +32,7 @@ Page({
   choose(e) {
     const mode = e.currentTarget.dataset.mode;
     const x = this.data.modes.find((i) => i.mode === mode);
-    this.setData({ selected: mode, priceText: money(x.price_cents) });
+    this.setData({ selected: mode, priceText: money(x.your_price_cents || x.price_cents) });
   },
 
   goMyOrder() { wx.navigateTo({ url: '/pages/order/order?id=' + this.data.m.my_order.id }); },

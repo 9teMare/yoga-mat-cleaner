@@ -46,7 +46,7 @@ export default function DevicePage({
 }: {
   device: DeviceSnapshot;
   onBack: () => void;
-  onOpen: (page: "history" | "events" | "info" | "orders") => void;
+  onOpen: (page: "history" | "events" | "info" | "orders" | "mats") => void;
   toast: (text: string) => void;
 }) {
   const state = device.state;
@@ -212,6 +212,7 @@ export default function DevicePage({
         <ListRow icon={<IconClock />} title="清洁记录" onClick={() => onOpen("history")} />
         <ListRow icon={<IconList />} title="设备日志" onClick={() => onOpen("events")} />
         <ListRow icon={<IconSparkle />} title="用户订单" onClick={() => onOpen("orders")} />
+        <ListRow icon={<IconList />} title="公用垫（NFC 标签）" onClick={() => onOpen("mats")} />
         <ListRow icon={<IconInfo />} title="设备信息" value={device.device_id} onClick={() => onOpen("info")} />
       </Card>
 

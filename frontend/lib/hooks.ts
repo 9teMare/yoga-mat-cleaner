@@ -106,7 +106,8 @@ export type Route =
   | { name: "history"; id: string }
   | { name: "events"; id: string }
   | { name: "info"; id: string }
-  | { name: "orders"; id: string };
+  | { name: "orders"; id: string }
+  | { name: "mats"; id: string };
 
 /** Tiny stack router wired to the browser history, so the Android back gesture works. */
 export function useStackRouter() {
